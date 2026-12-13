@@ -22,12 +22,12 @@ var SCANNER_UA = /censys|shodan|leakix|palo alto|binaryedge|onyphe|netcraft|nucl
 var CRAWLER_UA = /urlscan|gptbot|openai bot|claudebot|bytespider|googlebot|bingbot|yandexbot|baiduspider|petalbot|duckduckbot|applebot|meta crawler|twitterbot|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseobot/i;
 var CLIENT_UA = /python|httpx|aiohttp|go-http-client|curl|wget|libwww|okhttp|scrapy|node http client|java|apache-httpclient|headlesschrome|playwright|puppeteer|phantomjs/i;
 var PHISH_PATH = /(?:^|\/)(?:tg|telegram|bot|sendmail|send|sendto|mail|mailer|notify|webhook|process|ajax|post|submit|gate)\.(?:php|js)$|^(?:\/(?:js|static|assets|assets\/js|public|scripts|telegram|tg))?\/(?:action|handler|api|app|main|script|settings|token|config|result|results|index)\.(?:php|js)$/i;
-var DATA_PATH = /^\/(?:backups?|api|graphql|openapi\.json|swagger\.json|export|dumps?)(?:\/|$|\.)|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
+var DATA_PATH = /^\/(?:backups?|dumps?|exports?|sql|api|graphql|openapi\.json|swagger\.json|export|v[12])(?:\/|$|\.)|^(?:\/(?:users|clients|customers|dump|backup|data)\.json)$|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
 var SECRET_PATH = /^\/(?:\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|\.ds_store|\.vscode|\.docker|config\.(?:json|ya?ml|php|ini|bak)|debug|wp-(?:login|admin|config|content|includes)|xmlrpc|phpmyadmin|pma|admin|login|actuator|server-status|server-info|cgi-bin|vendor|docker-compose|id_rsa|web\.config)/i;
-var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "openapi_spec", "backups_index", "graphql"]);
+var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "api_export", "openapi_spec", "backups_index", "graphql"]);
 var SECRET_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head", "wp_login", "phpmyadmin", "admin", "login"]);
-var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "backups_index", "export_csv"]);
-var API_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "openapi_spec", "graphql"]);
+var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "backups_index", "export_csv"]);
+var API_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "openapi_spec", "graphql", "api_export"]);
 var CONFIG_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head"]);
 function classifyHit(hit) {
   const path = String(hit.path || "").split(/[?#]/)[0];
@@ -44,8 +44,8 @@ function classifyHit(hit) {
 function pathCategory(path, lure) {
   const p = String(path || "").split(/[?#]/)[0];
   if (PHISH_PATH.test(p)) return "phishing";
-  if (/^\/backups?(?:\/|$)|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i.test(p)) return "backup";
-  if (/^\/(?:api|graphql|openapi\.json|swagger\.json)(?:\/|$)/i.test(p)) return "api";
+  if (/^\/(?:backups?|dumps?|exports?|sql)(?:\/|$)/i.test(p) || /\.(?:sql|csv|jsonl)$/i.test(p) || /^\/(?:users|clients|customers|export|dump|backup|data)\.json$/i.test(p)) return "backup";
+  if (/^\/(?:api|graphql|openapi\.json|swagger\.json|v[12])(?:\/|$)/i.test(p)) return "api";
   if (SECRET_PATH.test(p) && !/^\/(?:wp-|phpmyadmin|pma|admin|login|xmlrpc|cgi-bin|actuator|server-)/i.test(p)) return "config";
   if (!p) {
     if (BACKUP_LURES.has(lure)) return "backup";
