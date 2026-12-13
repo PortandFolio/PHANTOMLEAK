@@ -22,6 +22,8 @@ Stolen-data markets are flooded with real personal data. PhantomLeak adds large 
   - Crypto addresses are invalid/unspendable, and seed phrases are non-BIP39.
   - About 10% of optional fields are deterministically empty, like real database noise.
 - **Layered lures.** `robots.txt`, `sitemap.xml`, `openapi.json`, HTML comments, `/.env`, `/.git/config`, `/backups/*`, `/api/v1/*` and scanner-bait paths lead bots from reconnaissance to the fake dumps.
+- **Classic backup and export aliases.** Blind scanners that request common dump names (`/backup.sql`, `/users.csv`, `/export.jsonl`, `/users.json`, `/api/users`, `/v1/users`, and the same names under `/backups/`, `/backup/`, `/dumps/`, `/exports/`, and `/sql/`) receive a deterministic poisoned slice for that filename and ISO week. GET and HEAD only; POST is a 404. The daily 85,000-hit shield still applies.
+- **Nginx-style open directories.** `/backups/`, `/backup/`, `/dumps/`, `/exports/`, and `/sql/` (with or without the trailing slash) list the current weekly archives plus a few classic filenames. `/sql/` lists only `.sql` files. Every linked file is a live lure. The index itself is logged as `backups_index` (not a dump).
 - **Live observatory dashboard** (`/live` and `/dashboard`, same page): KPIs, activity chart (24 h by hour / 14 days by day), most-probed paths, bot and scanner profiles, top countries, top network operators, trap yield and a weekly rotation log, an anonymized live feed, an identity inspector and a copy-paste AI prompt describing the engine.
 - **Real-time context without IPs.** Each hit records the probed path (query strings and fragments stripped), the public network operator (ASN organization) from Cloudflare, the country and the User-Agent family.
 - **Zero IP storage.** No raw IP address, no submitted password and no fake profile is ever written to the database. Only aggregates and a rolling window of anonymized activity are kept.
@@ -35,6 +37,7 @@ base/v2_index.js       Base bundle the build starts from
 tools/build.sh         Rebuilds worker/index.js from base/ + tools/ sources
 tools/patch_v3.mjs     Applies the lure, storefront and who/what (ASN + path) changes
 tools/patch_v5.mjs     Applies the observatory dashboard
+tools/patch_v6.mjs     Adds classic backup/export aliases and Nginx-style directory listings
 tools/s_*.js           Modular source snippets inserted by the patch scripts
 tools/*.mjs            Copy, narrative, theme and local helper scripts (smoke, bench, stress, render)
 schema.sql             D1 schema (aggregates only)

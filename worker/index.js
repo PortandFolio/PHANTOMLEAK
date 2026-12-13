@@ -1117,6 +1117,9 @@ var LURE = {
     git_config: ".git/config",
     git_head: ".git/HEAD",
     backups_index: "Index des sauvegardes",
+    csv_export: "CSV classique",
+    jsonl_export: "JSONL classique",
+    api_export: "Liste API",
     admin: "Console admin",
     login: "Connexion",
     wp_login: "wp-login.php",
@@ -1140,6 +1143,9 @@ var LURE = {
     git_config: ".git/config",
     git_head: ".git/HEAD",
     backups_index: "Backup index",
+    csv_export: "Classic CSV",
+    jsonl_export: "Classic JSONL",
+    api_export: "API list",
     admin: "Admin console",
     login: "Sign-in",
     wp_login: "wp-login.php",
@@ -2457,12 +2463,12 @@ var SCANNER_UA = /censys|shodan|leakix|palo alto|binaryedge|onyphe|netcraft|nucl
 var CRAWLER_UA = /urlscan|gptbot|openai bot|claudebot|bytespider|googlebot|bingbot|yandexbot|baiduspider|petalbot|duckduckbot|applebot|meta crawler|twitterbot|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseobot/i;
 var CLIENT_UA = /python|httpx|aiohttp|go-http-client|curl|wget|libwww|okhttp|scrapy|node http client|java|apache-httpclient|headlesschrome|playwright|puppeteer|phantomjs/i;
 var PHISH_PATH = /(?:^|\/)(?:tg|telegram|bot|sendmail|send|sendto|mail|mailer|notify|webhook|process|ajax|post|submit|gate)\.(?:php|js)$|^(?:\/(?:js|static|assets|assets\/js|public|scripts|telegram|tg))?\/(?:action|handler|api|app|main|script|settings|token|config|result|results|index)\.(?:php|js)$/i;
-var DATA_PATH = /^\/(?:backups?|api|graphql|openapi\.json|swagger\.json|export|dumps?)(?:\/|$|\.)|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
+var DATA_PATH = /^\/(?:backups?|dumps?|exports?|sql|api|graphql|openapi\.json|swagger\.json|export|v[12])(?:\/|$|\.)|^(?:\/(?:users|clients|customers|dump|backup|data)\.json)$|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
 var SECRET_PATH = /^\/(?:\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|\.ds_store|\.vscode|\.docker|config\.(?:json|ya?ml|php|ini|bak)|debug|wp-(?:login|admin|config|content|includes)|xmlrpc|phpmyadmin|pma|admin|login|actuator|server-status|server-info|cgi-bin|vendor|docker-compose|id_rsa|web\.config)/i;
-var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "openapi_spec", "backups_index", "graphql"]);
+var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "api_export", "openapi_spec", "backups_index", "graphql"]);
 var SECRET_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head", "wp_login", "phpmyadmin", "admin", "login"]);
-var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "backups_index", "export_csv"]);
-var API_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "openapi_spec", "graphql"]);
+var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "backups_index", "export_csv"]);
+var API_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "openapi_spec", "graphql", "api_export"]);
 var CONFIG_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head"]);
 function classifyHit(hit) {
   const path = String(hit.path || "").split(/[?#]/)[0];
@@ -2479,8 +2485,8 @@ function classifyHit(hit) {
 function pathCategory(path, lure) {
   const p = String(path || "").split(/[?#]/)[0];
   if (PHISH_PATH.test(p)) return "phishing";
-  if (/^\/backups?(?:\/|$)|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i.test(p)) return "backup";
-  if (/^\/(?:api|graphql|openapi\.json|swagger\.json)(?:\/|$)/i.test(p)) return "api";
+  if (/^\/(?:backups?|dumps?|exports?|sql)(?:\/|$)/i.test(p) || /\.(?:sql|csv|jsonl)$/i.test(p) || /^\/(?:users|clients|customers|export|dump|backup|data)\.json$/i.test(p)) return "backup";
+  if (/^\/(?:api|graphql|openapi\.json|swagger\.json|v[12])(?:\/|$)/i.test(p)) return "api";
   if (SECRET_PATH.test(p) && !/^\/(?:wp-|phpmyadmin|pma|admin|login|xmlrpc|cgi-bin|actuator|server-)/i.test(p)) return "config";
   if (!p) {
     if (BACKUP_LURES.has(lure)) return "backup";
@@ -2920,6 +2926,94 @@ function quotaWall() {
   return quiet(response);
 }
 __name(quotaWall, "quotaWall");
+// Classic blind-scanner backup/export aliases and Nginx-style open directory listings.
+var SQL_ALIAS_EXACT = new Set(["/backup.sql", "/dump.sql", "/database.sql", "/db.sql", "/users.sql", "/data.sql", "/prod.sql", "/export.sql", "/clients.sql", "/customers.sql", "/kyc.sql"]);
+var CSV_ALIAS_EXACT = new Set(["/users.csv", "/clients.csv", "/customers.csv", "/export.csv", "/contacts.csv", "/backup.csv", "/data.csv", "/accounts.csv"]);
+var JSONL_ALIAS_EXACT = new Set(["/export.jsonl", "/users.jsonl", "/clients.jsonl", "/backup.jsonl", "/data.jsonl"]);
+var JSON_ALIAS_EXACT = new Set(["/users.json", "/clients.json", "/customers.json", "/export.json", "/dump.json", "/backup.json", "/data.json"]);
+var API_ALIAS_EXACT = new Set(["/api/users", "/api/clients", "/api/customers", "/api/export", "/api/v1/customers", "/v1/users", "/v2/users"]);
+var SQL_ALIAS_WILD = /^\/(?:backups?|dumps|exports|sql)\/[A-Za-z0-9._/-]{1,120}\.sql$/i;
+var CSV_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.csv$/i;
+var JSONL_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.jsonl$/i;
+var JSON_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.json$/i;
+var OPEN_DIRS = new Set(["/backups", "/backup", "/dumps", "/exports", "/sql"]);
+var NGINX_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function aliasKind(path) {
+  const p = String(path || "");
+  const low = p.toLowerCase();
+  if (API_ALIAS_EXACT.has(low)) return "api";
+  if (SQL_ALIAS_EXACT.has(low) || SQL_ALIAS_WILD.test(p)) return "sql";
+  if (CSV_ALIAS_EXACT.has(low) || CSV_ALIAS_WILD.test(p)) return "csv";
+  if (JSONL_ALIAS_EXACT.has(low) || JSONL_ALIAS_WILD.test(p)) return "jsonl";
+  if (JSON_ALIAS_EXACT.has(low) || JSON_ALIAS_WILD.test(p)) return "json";
+  return null;
+}
+function isOpenDir(path) {
+  return OPEN_DIRS.has(String(path || "").toLowerCase());
+}
+function mondayOfIsoWeek(week) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(week);
+  if (!m) return new Date(Date.UTC(2026, 11, 7));
+  const year = Number(m[1]);
+  const wk = Number(m[2]);
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const dow = jan4.getUTCDay() || 7;
+  return new Date(jan4.getTime() - (dow - 1) * 864e5 + (wk - 1) * 7 * 864e5);
+}
+function nginxStamp(name, week) {
+  const offset = Number(keySeed("ngx-time:" + week + ":" + name) % 500000n) * 1000;
+  const d = new Date(mondayOfIsoWeek(week).getTime() + offset);
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return dd + "-" + NGINX_MONTHS[d.getUTCMonth()] + "-" + d.getUTCFullYear() + " " + hh + ":" + mm;
+}
+function nginxSize(name, week) {
+  return 180000 + Number(keySeed("ngx-size:" + week + ":" + name) % 7500000n);
+}
+function dirEntries(dir, week) {
+  const names = [
+    dumpName("sql", week),
+    dumpName("custody", week),
+    dumpName("jsonl", week),
+    "backup.sql",
+    "database.sql",
+    "users.csv",
+    "clients.json",
+    "export.jsonl"
+  ];
+  if (dir === "/sql") return names.filter((name) => name.endsWith(".sql"));
+  return names;
+}
+function nginxAutoindex(dir, week) {
+  const shown = dir + "/";
+  const lines = ['<a href="/">../</a>'];
+  for (const name of dirEntries(dir, week)) {
+    const gap = " ".repeat(Math.max(1, 52 - name.length));
+    const size = String(nginxSize(name, week)).padStart(16, " ");
+    lines.push('<a href="' + shown + name + '">' + name + "</a>" + gap + nginxStamp(name, week) + size);
+  }
+  return "<html>\n<head><title>Index of " + shown + "</title></head>\n<body>\n<h1>Index of " + shown + "</h1><hr><pre>" + lines.join("\n") + "\n</pre><hr></body>\n</html>\n";
+}
+function serveAlias(method, url, path, week, now) {
+  if (method !== "GET" && method !== "HEAD") return null;
+  const kind = aliasKind(path);
+  if (!kind) return null;
+  const win = idWindow(url, DUMP_ROWS, DUMP_ROWS, "alias:" + path.toLowerCase(), week);
+  const users = loadUsers(win.ids, now);
+  const hit = { lure: kind === "sql" ? "sql_dump" : kind === "csv" ? "csv_export" : kind === "jsonl" ? "jsonl_export" : "api_export", dump: true, identities: users.length, seenIds: win.ids };
+  const file = path.split("/").pop();
+  if (kind === "sql") return tracked(usersSql(users, week), 200, "application/sql; charset=utf-8", hit, attachment(file));
+  if (kind === "csv") return tracked(usersCsv(users), 200, "text/csv; charset=utf-8", hit, attachment(file));
+  if (kind === "jsonl") {
+    const body = users.map((u) => JSON.stringify(u)).join("\n") + "\n";
+    return tracked(body, 200, "application/x-ndjson; charset=utf-8", hit, attachment(file));
+  }
+  if (kind === "json") return tracked(JSON.stringify(users), 200, "application/json; charset=utf-8", hit);
+  const body = JSON.stringify({ object: "list", page: win.page, limit: win.limit, total: MAX_ID, data: users });
+  return tracked(body, 200, "application/json; charset=utf-8", hit);
+}
 var SQL_DUMP_PATH = /^\/backups\/(?:users_dump|quenhold_kyc_\d{4}-W\d{2})\.sql$/;
 var CSV_DUMP_PATH = /^\/backups\/(?:wallets_export|custody_export_\d{4}-W\d{2})\.csv$/;
 var JSONL_DUMP_PATH = /^\/backups\/(?:vault_balances|vault_balances_\d{4}-W\d{2})\.jsonl$/;
@@ -3059,8 +3153,11 @@ async function handle(request, env) {
   if (path === "/.git/HEAD") {
     return tracked(GIT_HEAD, 200, "text/plain; charset=utf-8", quietHit("git_head"));
   }
-  if (path === "/backups") {
-    return tracked(backupsIndex(week), 200, "text/html; charset=utf-8", quietHit("backups_index"));
+  if (isOpenDir(path)) {
+    if (method !== "GET" && method !== "HEAD") {
+      return tracked(notFoundPage(), 404, "text/html; charset=utf-8", quietHit("probe"));
+    }
+    return tracked(nginxAutoindex(path, week), 200, "text/html; charset=utf-8", quietHit("backups_index"));
   }
   if (SQL_DUMP_PATH.test(path)) {
     const win = idWindow(url, DUMP_ROWS, DUMP_ROWS, "sql", week);
@@ -3092,6 +3189,8 @@ async function handle(request, env) {
       seenIds: win.ids
     }, attachment(dumpName("jsonl", week)));
   }
+  const aliased = serveAlias(method, url, path, week, now);
+  if (aliased) return aliased;
   return tracked(notFoundPage(), 404, "text/html; charset=utf-8", quietHit("probe"));
 }
 __name(handle, "handle");
