@@ -1,0 +1,18 @@
+# PhantomLeak - Cloudflare Workers + D1 configuration template
+# Copy this file to wrangler.toml (git-ignored) and fill in your own D1 database_id.
+
+name = "phantomleak-honeypot"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ENVIRONMENT = "production"
+DAILY_SOFT_LIMIT = "85000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "phantomleak"
+database_id = "YOUR_D1_DATABASE_ID"
+
+# Secret (never commit it): unlocks the "simulate a bot" test control.
+#   wrangler secret put DASHBOARD_KEY
