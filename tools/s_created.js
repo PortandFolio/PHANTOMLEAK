@@ -1,0 +1,1 @@
+var CREATED_START = Date.UTC(2019, 0, 1);

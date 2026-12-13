@@ -1,0 +1,15 @@
+# Secrets and local configuration
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.key
+*_key.txt
+wrangler.toml
+
+# Dependencies and tooling
+node_modules/
+.wrangler/
+
+# OS
+.DS_Store
