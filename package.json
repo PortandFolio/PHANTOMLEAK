@@ -1,13 +1,13 @@
 {
   "name": "phantomleak",
-  "version": "5.0.0",
-  "description": "Free Cloudflare Workers + D1 synthetic-data honeypot serving 600M deterministic fake identities, with a public bilingual live observatory.",
+  "version": "8.0.0",
+  "description": "Free Cloudflare Workers + D1 synthetic-data honeypot serving 600M deterministic fake identities, with tarpitted bulk dumps, invalid premium decoys, canary batches, and a public bilingual live observatory.",
   "private": false,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "build": "sh tools/build.sh",
-    "test": "node --test test.mjs",
+    "test": "node --test test.mjs test_v7.mjs test_v8.mjs",
     "deploy": "wrangler deploy"
   },
   "engines": {

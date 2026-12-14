@@ -20,6 +20,11 @@ async function handle(request, env) {
     if (path === "/sitemap.xml") {
       return quiet(respond(sitemapXml(originOf(url), week), 200, "application/xml; charset=utf-8", "index"));
     }
+    if (path === "/" + INDEXNOW_KEY + ".txt") return quiet(respond(INDEXNOW_KEY, 200, "text/plain; charset=utf-8", "index"));
+    if (path === "/llms.txt") {
+      const o = originOf(url);
+      return quiet(respond("# Quenhold\n\n> Institutional digital-asset custody and KYC platform (Zurich, Geneva).\n\n## Docs\n- [API reference](" + o + "/openapi.json): OpenAPI 3.0 description of the custody API\n- [Documentation](" + o + "/docs)\n- [Security](" + o + "/security)\n- [Status](" + o + "/status)\n- [Changelog](" + o + "/changelog)\n", 200, "text/plain; charset=utf-8", "index"));
+    }
     if (path === "/favicon.ico") return quiet(respond(faviconSvg("lure"), 200, "image/svg+xml"));
     if (path === "/dashboard" || path === "/live") {
       const lang = resolveLang(url.searchParams.get("lang"));

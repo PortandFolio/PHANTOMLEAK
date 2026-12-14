@@ -69,6 +69,11 @@ function dashboardPage(opts) {
     '    <article class="stat"><p class="k">' + esc(t.kpiDumps) + '</p><strong id="stat-dumps">' + esc(s.dumpsLabel) + '</strong><p class="sub">' + esc(t.kpiDumpsSub) + "</p></article>\n" +
     '    <article class="stat"><p class="k">' + esc(t.kpiIdentities) + '</p><strong id="stat-identities">' + esc(s.identitiesLabel) + '</strong><p class="sub">' + esc(t.kpiOf) + ' <span id="stat-reservoir">' + esc(s.reservoirLabel) + "</span> \u00B7 " + esc(t.kpiAbout) + ' <span id="stat-unique">' + esc(s.uniqueLabel) + "</span> " + esc(t.kpiDistinct) + "</p></article>\n" +
     '    <article class="stat"><p class="k">' + esc(t.kpiVolume) + '</p><strong id="stat-bytes">' + esc(s.bytesLabel) + "</strong></article>\n" +
+    "  </div>\n" +
+    '  <div class="stats s3">\n' +
+    '    <article class="stat"><p class="k">' + esc(t.kpiWaste) + '</p><strong id="stat-wasted">' + esc(s.wastedLabel) + '</strong><p class="sub">' + esc(t.kpiWasteSub) + "</p></article>\n" +
+    '    <article class="stat"><p class="k">' + esc(t.kpiPremium) + '</p><strong id="stat-premium">' + esc(s.premiumLabel) + '</strong><p class="sub">' + esc(t.kpiPremiumSub) + "</p></article>\n" +
+    '    <article class="stat"><p class="k">' + esc(t.kpiBatches) + '</p><strong id="stat-batches">' + esc(s.batchesLabel) + '</strong><p class="sub">' + esc(t.kpiBatchesSub) + "</p></article>\n" +
     "  </div>\n</section>\n" +
     '<section id="traffic">\n' +
     '  <div class="head-row"><div><p class="eyebrow">' + esc(t.chartEyebrow) + "</p><h2>" + esc(t.chartTitle) + '</h2></div><div class="seg" role="group" aria-label="' + esc(t.rangeLabel) + '"><button type="button" data-range="hourly" aria-pressed="true">' + esc(t.range24) + '</button><button type="button" data-range="daily" aria-pressed="false">' + esc(t.range14) + "</button></div></div>\n" +

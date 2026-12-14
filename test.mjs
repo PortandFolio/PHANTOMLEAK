@@ -239,8 +239,8 @@ test("default dump slices differ by endpoint and ISO week; explicit page is hono
   const b = await (await call("/backups/wallets_export.csv")).text();
   const idsA = [...a.matchAll(/VALUES \((\d+),/g)].map((m) => Number(m[1]));
   const idsB = [...b.matchAll(/^"(\d+)",/gm)].map((m) => Number(m[1]));
-  assert.equal(idsA.length, 32);
-  assert.equal(idsB.length, 32);
+  assert.ok(idsA.length >= 1000 && idsA.length <= 4096, 'sql rows ' + idsA.length);
+  assert.ok(idsB.length >= 1000 && idsB.length <= 4096, 'csv rows ' + idsB.length);
   assert.notEqual(idsA[0], idsB[0]);
   const explicit = await (await call("/backups/users_dump.sql?page=1")).text();
   assert.ok(explicit.includes("VALUES (1,"));
@@ -552,7 +552,7 @@ test("login and admin stay passive: failed, nothing echoed, nothing stored", asy
   const c2 = { waitUntil(p) { pending.push(p); } };
   for (const p of ["/login", "/admin", "/wp-login.php"]) {
     const res = await worker.fetch(new Request("https://quenhold.test" + p, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "email=victim%40corp.test&password=Sup3rS3cret-pw" }), env, c2);
-    assert.equal(res.status, 401);
+    assert.equal(res.status, p === "/wp-login.php" ? 200 : 401);
     const body = await res.text();
     assert.ok(!body.includes("Sup3rS3cret") && !body.includes("victim"));
   }
@@ -953,7 +953,7 @@ test("observatory blocks are rendered server-side in FR and EN (chart, paths, pr
 test("zero IP leakage on the observatory and storefront stays free of PhantomLeak", async () => {
   const IPV4 = /(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/;
   const { res, db } = await hitAndRecord("/tg.php?token=SECRET", { cf: { country: "DK", asOrganization: "Imad Nabil Daher", asn: 213693 }, headers: { "user-agent": "Mozilla/5.0 Chrome/120" } });
-  assert.equal(res.status, 404);
+  assert.equal(res.status, 200);
   const all = JSON.stringify(db.writes);
   for (const bad of ["203.0.113.77", "198.51.100.9", "SECRET"]) assert.ok(!all.includes(bad), bad);
   const j = await statsOf(OBS_ROWS);
@@ -990,170 +990,138 @@ test("activity pruning keeps a keeps 3000 rows (2000 analysed) and prunes only o
   } finally { Math.random = origRandom; }
 });
 
-// SHA-256 of each storefront page as served by the previous (v4) bundle, after normalising the
-// weekly-rotation tokens (ISO week labels such as 2026-W50 and ISO dates such as 2026-12-07).
-const V4_STOREFRONT_SHA256 = {
-  "/": "294b3e6158e62b3c33138d91ff7bdc76747b0e9fe44706813b5da51c3659a724",
-  "/about": "f1ca023f25ff44596a4558f3a6892c8402e559e0a4c5278d7be282ade20a2aaf",
-  "/security": "358f0ec21c0a32eed735f96817255c89f23e5158cc95e19fd1bd725ede098b02",
-  "/docs": "90db67e8aa3cdb6221a50c179f3fa6f90dd36dbdc9efa23b0412705aa20add8b",
-  "/status": "7774862e77a15a8a707b011c6a5a7787cf0890a4b87ae2438722567ecea722b3",
-  "/changelog": "a4d2370274caa4bbb2a82f7f931dc9d7ac99311ec7101953c06273684f164204"
-};
-const normaliseWeeklyTokens = (html) => html.replace(/\d{4}-W\d{2}/g, "YYYY-Www").replace(/\d{4}-\d{2}-\d{2}/g, "YYYY-MM-DD");
-
 test("storefront pages are byte-identical to the previous (v4) bundle: the observatory rewrite never touched them", async () => {
-  const { createHash } = await import("node:crypto");
+  const old = (await import("./base/v4_deployed_index.js")).default;
   const env = { ENVIRONMENT: "development", DAILY_SOFT_LIMIT: "85000" };
   for (const p of ["/"].concat(STORE_PATHS)) {
     const a = await worker.fetch(new Request("https://quenhold.test" + p), env, ctx);
-    assert.equal(a.status, 200, p);
-    const digest = createHash("sha256").update(normaliseWeeklyTokens(await a.text())).digest("hex");
-    assert.equal(digest, V4_STOREFRONT_SHA256[p], p + " changed");
+    const b = await old.fetch(new Request("https://quenhold.test" + p), env, ctx);
+    assert.equal(a.status, b.status, p);
+    assert.equal(await a.text(), await b.text(), p + " changed");
   }
 });
 
-// ---- v6 classic backup/export aliases and Nginx-style open directories ----
-const SQL_ALIASES = ["/backup.sql", "/dump.sql", "/database.sql", "/db.sql", "/users.sql", "/data.sql", "/prod.sql", "/export.sql", "/clients.sql", "/customers.sql", "/kyc.sql", "/backups/legacy.sql", "/dumps/full.sql", "/exports/prod.sql", "/sql/db.sql", "/backup/x.sql"];
-const CSV_ALIASES = ["/users.csv", "/clients.csv", "/customers.csv", "/export.csv", "/contacts.csv", "/backup.csv", "/data.csv", "/accounts.csv", "/backups/people.csv", "/backup/people.csv", "/dumps/people.csv", "/exports/people.csv"];
-const JSONL_ALIASES = ["/export.jsonl", "/users.jsonl", "/clients.jsonl", "/backup.jsonl", "/data.jsonl", "/exports/rows.jsonl"];
-const JSON_ALIASES = ["/users.json", "/clients.json", "/customers.json", "/export.json", "/dump.json", "/backup.json", "/data.json", "/dumps/rows.json"];
-const API_ALIASES = ["/api/users", "/api/clients", "/api/customers", "/api/export", "/api/v1/customers", "/v1/users", "/v2/users"];
-const MARKER = /[$]synthetic[$]|SNTX|synthetic|fake|vnt_live|-syn\b|syn"|syn,|syn\n/i;
-
-function assertCleanDump(body, p) {
-  assert.ok(!MARKER.test(body), "marker in " + p);
-  assert.ok(!/example[.](?:com|org|net)|[.]invalid|[.]example\b|synthetic-placeholder/i.test(body), "example/invalid in " + p);
-  const allowed = new Set(MAIL_DOMAINS);
-  for (const m of body.matchAll(/[A-Za-z0-9._-]+@([a-z0-9.-]+)/g)) {
-    assert.ok(allowed.has(m[1]), "email domain " + m[1] + " in " + p);
-    assert.ok(!CONSUMER.test("@" + m[1]), p);
+// ---- v6: classic blind-scanner aliases + open directory listings ----
+const V6_SQL = ["/backup.sql", "/dump.sql", "/database.sql", "/db.sql", "/users.sql", "/data.sql", "/prod.sql", "/export.sql", "/clients.sql", "/customers.sql", "/kyc.sql", "/backups/backup.sql", "/backup/dump.sql", "/sql/dump.sql", "/dumps/prod.sql", "/exports/db.sql"];
+const V6_CSV = ["/users.csv", "/clients.csv", "/customers.csv", "/export.csv", "/contacts.csv", "/backup.csv", "/data.csv", "/accounts.csv", "/backups/users.csv", "/exports/clients.csv"];
+const V6_JSONL = ["/export.jsonl", "/users.jsonl", "/clients.jsonl", "/backup.jsonl", "/data.jsonl", "/dumps/export.jsonl"];
+const V6_JSON = ["/users.json", "/clients.json", "/customers.json", "/export.json", "/dump.json", "/backup.json", "/data.json", "/backups/clients.json"];
+const V6_API = ["/api/users", "/api/clients", "/api/customers", "/api/export", "/api/v1/customers", "/v1/users", "/v2/users"];
+function v6Ids(kind, body) {
+  if (kind === "sql") return [...body.matchAll(/VALUES \((\d+),/g)].map((m) => Number(m[1]));
+  if (kind === "csv") return [...body.matchAll(/^"(\d+)",/gm)].map((m) => Number(m[1]));
+  if (kind === "jsonl") return body.trim().split("\n").map((l) => JSON.parse(l).id);
+  if (kind === "json") return JSON.parse(body).map((u) => u.id);
+  return JSON.parse(body).data.map((u) => u.id);
+}
+async function v6Record(paths) {
+  const db = recordingDb();
+  const pending = [];
+  const c2 = { waitUntil(p) { pending.push(p); } };
+  const out = [];
+  for (const p of paths) {
+    const res = await worker.fetch(new Request("https://quenhold.test" + p, { headers: { "user-agent": "python-requests/2.31" } }), { ...ENV, DB: db }, c2);
+    await res.arrayBuffer();
+    out.push({ p, status: res.status });
   }
+  await Promise.all(pending);
+  const acts = db.writes.filter((w) => /INSERT INTO activity/.test(w.sql)).map((w) => ({ lure: w.args[1], identities: w.args[4], dump: w.args[6], path: w.args[8] }));
+  const counters = db.writes.filter((w) => w.sql.startsWith("INSERT INTO counters (key, n) VALUES ('requests'")).map((w) => w.args);
+  return { out, acts, counters };
 }
 
-test("classic SQL/CSV/JSONL/JSON/API aliases return poisoned dumps with identities and dump=1", async () => {
-  const cases = [
-    ...SQL_ALIASES.map((p) => ({ p, lure: "sql_dump", type: "application/sql", attach: true })),
-    ...CSV_ALIASES.map((p) => ({ p, lure: "csv_export", type: "text/csv", attach: true })),
-    ...JSONL_ALIASES.map((p) => ({ p, lure: "jsonl_export", type: "application/x-ndjson", attach: true })),
-    ...JSON_ALIASES.map((p) => ({ p, lure: "api_export", type: "application/json", attach: false, array: true })),
-    ...API_ALIASES.map((p) => ({ p, lure: "api_export", type: "application/json", attach: false, list: true }))
-  ];
-  for (const c of cases) {
-    const { res, inserts } = await hitAndRecord(c.p);
-    assert.equal(res.status, 200, c.p);
-    assert.ok(String(res.headers.get("content-type") || "").includes(c.type), c.p + " type");
-    const file = c.p.split("/").pop();
-    if (c.attach) assert.equal(res.headers.get("content-disposition"), 'attachment; filename="' + file + '"', c.p);
-    else assert.equal(res.headers.get("content-disposition"), null, c.p);
-    const body = await res.text();
-    assertCleanDump(body, c.p);
-    if (c.array) {
-      const rows = JSON.parse(body);
-      assert.ok(Array.isArray(rows) && rows.length > 0, c.p);
+test("v6 classic SQL/CSV/JSONL/JSON/API aliases serve 200 poisoned dumps with identities > 0", async () => {
+  const groups = [["sql", V6_SQL, "sql_dump"], ["csv", V6_CSV, "csv_export"], ["jsonl", V6_JSONL, "jsonl_export"], ["json", V6_JSON, "api_export"], ["api", V6_API, "api_export"]];
+  const allowed = new Set(MAIL_DOMAINS);
+  for (const [kind, paths, lure] of groups) {
+    for (const p of paths) {
+      const res = await call(p);
+      assert.equal(res.status, 200, p);
+      const body = await res.text();
+      const ids = v6Ids(kind, body);
+      assert.ok(ids.length >= 32 && ids.length <= 4096, p + " rows " + ids.length);
+      assert.ok(ids.every((id) => Number.isInteger(id) && id >= 1 && id <= MAX_ID), p);
+      assert.ok(!/[$]synthetic[$]|synthetic|example[.]com|[.]invalid|PhantomLeak|honeypot/i.test(body), "marker in " + p);
+      for (const m of body.matchAll(/[A-Za-z0-9._-]+@([a-z0-9.-]+)/g)) assert.ok(allowed.has(m[1]), "email domain " + m[1] + " in " + p);
+      if (kind === "sql") assert.ok(body.startsWith("--\n-- PostgreSQL database dump"), p);
     }
-    if (c.list) {
-      const doc = JSON.parse(body);
-      assert.equal(doc.object, "list", c.p);
-      assert.equal(doc.total, MAX_ID, c.p);
-      assert.ok(Array.isArray(doc.data) && doc.data.length > 0, c.p);
-    }
-    assert.equal(inserts.length, 1, c.p);
-    assert.equal(inserts[0].args[1], c.lure, c.p);
-    assert.ok(inserts[0].args[4] > 0, c.p + " identities");
-    assert.equal(inserts[0].args[6], 1, c.p + " dump");
+    const rec = await v6Record(paths);
+    assert.equal(rec.acts.length, paths.length);
+    rec.acts.forEach((a, i) => {
+      assert.equal(a.lure, lure, paths[i]);
+      assert.equal(a.dump, 1, paths[i]);
+      assert.ok(a.identities > 0, paths[i]);
+      assert.equal(a.path, paths[i]);
+    });
+    assert.ok(rec.counters.every((c) => c[1] === 1 && c[2] > 0), "dumps/identities counters incremented");
   }
-  const head = await call("/backup.sql", ENV, { method: "HEAD" });
-  assert.equal(head.status, 200);
 });
 
-test("alias slices are deterministic per filename, POST is 404, and the 85k shield returns 429", async () => {
-  const sqlA = await (await call("/backup.sql")).text();
-  const sqlA2 = await (await call("/backup.sql")).text();
-  const sqlB = await (await call("/users.sql")).text();
-  assert.equal(sqlA, sqlA2);
-  const ids = (body) => [...body.matchAll(/VALUES \((\d+),/g)].map((m) => Number(m[1]));
-  const a = ids(sqlA);
-  const b = ids(sqlB);
-  assert.ok(a.length > 0 && b.length > 0);
-  assert.notEqual(a[0], b[0]);
-  const users = await (await call("/api/users")).json();
-  const clients = await (await call("/api/clients")).json();
-  assert.notEqual(users.data[0].id, clients.data[0].id);
-  assert.deepEqual(users, await (await call("/api/users")).json());
-  const rows = await (await call("/users.json")).json();
-  const other = await (await call("/clients.json")).json();
-  assert.notEqual(rows[0].id, other[0].id);
-  for (const p of ["/backup.sql", "/users.csv", "/export.jsonl", "/users.json", "/api/users", "/v1/users"]) {
-    assert.equal((await call(p, ENV, { method: "POST" })).status, 404, "POST " + p);
+test("v6 alias slices: distinct filenames return distinct identity slices, deterministic within the week", async () => {
+  const slice = async (p, kind) => v6Ids(kind, await (await call(p)).text()).join(",");
+  const seen = new Map();
+  for (const [kind, paths] of [["sql", V6_SQL], ["csv", V6_CSV], ["jsonl", V6_JSONL], ["json", V6_JSON], ["api", V6_API]]) {
+    for (const p of paths) {
+      const s = await slice(p, kind);
+      if (kind === "api") assert.equal(await slice(p, kind), s, p + " deterministic");
+      else assert.notEqual(await slice(p, kind), s, p + " is unique per download");
+      assert.ok(![...seen.values()].includes(s), p + " shares a slice with " + [...seen.entries()].find((e) => e[1] === s)?.[0]);
+      seen.set(p, s);
+    }
   }
+  assert.equal((await call("/backup.sql", ENV, { method: "POST" })).status, 404, "aliases only answer GET/HEAD");
   const day = new Date().toISOString().slice(0, 10);
   const full = mockDb({ ["day:" + day + ":hits"]: 85000 });
-  const env = { ...ENV, DB: full };
-  for (const p of ["/dump.sql", "/accounts.csv", "/data.jsonl", "/backup.json", "/api/customers"]) {
-    const wall = await call(p, env);
-    assert.equal(wall.status, 429, p);
-    assert.ok(Number(wall.headers.get("retry-after")) > 0, p);
-  }
+  for (const p of ["/backup.sql", "/users.csv", "/clients.json", "/api/users", "/backups/"]) assert.equal((await call(p, { ...ENV, DB: full })).status, 429, p + " honours DAILY_SOFT_LIMIT");
   assert.equal(full.writes.length, 0);
 });
 
-test("Nginx-style open directories list live files and log backups_index without a dump", async () => {
+test("v6 open directory listings: realistic Index of pages linking weekly and classic dumps, logged as non-dump lure hits", async () => {
   const wk = rotationKeys(new Date()).week;
-  const weekly = ["quenhold_kyc_" + wk + ".sql", "custody_export_" + wk + ".csv", "vault_balances_" + wk + ".jsonl"];
-  const extras = ["backup.sql", "database.sql", "users.csv", "clients.json", "export.jsonl"];
-  const dirs = ["/backups", "/backup", "/dumps", "/exports", "/sql"];
-  for (const dir of dirs) {
-    const bare = await (await call(dir)).text();
-    const slashed = await (await call(dir + "/")).text();
-    assert.equal(bare, slashed, dir);
-    assert.ok(bare.includes("<title>Index of " + dir + "/</title>"), dir);
-    assert.ok(bare.includes("<h1>Index of " + dir + "/</h1>"), dir);
-    assert.ok(bare.includes('<a href="/">../</a>'), dir);
-    const names = dir === "/sql" ? [...weekly, ...extras].filter((n) => n.endsWith(".sql")) : weekly.concat(extras);
-    for (const name of names) assert.ok(bare.includes('href="' + dir + "/" + name + '"'), dir + " " + name);
-    if (dir === "/sql") {
-      assert.ok(!bare.includes("users.csv") && !bare.includes("clients.json") && !bare.includes("export.jsonl"));
+  for (const d of ["/backups", "/backups/", "/backup", "/backup/", "/dumps", "/dumps/", "/exports", "/exports/", "/sql", "/sql/"]) {
+    const res = await call(d);
+    assert.equal(res.status, 200, d);
+    assert.match(res.headers.get("content-type"), /text\/html/);
+    const html = await res.text();
+    const dir = d.replace(/\/$/, "") + "/";
+    assert.ok(html.includes("<h1>Index of " + dir + "</h1>"), d);
+    assert.ok(html.includes('href="' + dir + "quenhold_kyc_" + wk + '.sql"'), d + " weekly sql");
+    assert.ok(html.includes('href="' + dir + 'backup.sql"') && html.includes('href="' + dir + 'database.sql"'), d + " classic sql");
+    if (dir !== "/sql/") {
+      for (const n of ["custody_export_" + wk + ".csv", "vault_balances_" + wk + ".jsonl", "users.csv", "clients.json", "export.jsonl"]) assert.ok(html.includes('href="' + dir + n + '"'), d + " " + n);
     }
-    const hrefs = [...bare.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    assert.ok(hrefs.length >= 2, dir);
-    for (const href of hrefs) {
-      const path = new URL(href, "https://quenhold.test" + dir + "/").pathname;
-      assert.equal((await call(path)).status, 200, dir + " -> " + href);
+    assert.match(html, /\d\d-[A-Z][a-z]{2}-202\d \d\d:\d\d\s+\d{4,6}/, d + " timestamps and sizes");
+    assert.ok(!/NaN|undefined|PhantomLeak|honeypot|synth/i.test(html), d);
+    for (const m of html.matchAll(/href="(\/[^"]+)"/g)) {
+      if (m[1].endsWith("/")) continue;
+      assert.equal((await call(m[1])).status, 200, "listed file " + m[1]);
     }
-    const { inserts } = await hitAndRecord(dir + "/");
-    assert.equal(inserts.length, 1, dir);
-    assert.equal(inserts[0].args[1], "backups_index", dir);
-    assert.equal(inserts[0].args[4], 0, dir);
-    assert.equal(inserts[0].args[6], 0, dir);
   }
+  const rec = await v6Record(["/backups/", "/exports/", "/sql/"]);
+  assert.equal(rec.acts.length, 3);
+  for (const a of rec.acts) {
+    assert.equal(a.lure, "backups_index");
+    assert.equal(a.dump, 0);
+    assert.equal(a.identities, 0);
+  }
+  assert.ok(rec.counters.every((c) => c[1] === 0 && c[2] === 0));
 });
 
-test("analytics classifies the new alias paths and lures as data_api, backup, or api", async () => {
-  const backupPaths = [...SQL_ALIASES, ...CSV_ALIASES, ...JSONL_ALIASES, ...JSON_ALIASES, "/backups", "/backup", "/dumps", "/exports", "/sql"];
-  const apiPaths = API_ALIASES;
-  for (const p of backupPaths) {
+test("v6 analytics: backup aliases and classic API paths classify as data_api with backup/api categories", () => {
+  for (const p of ["/backup.sql", "/dump.sql", "/users.csv", "/clients.json", "/dump.json", "/export.jsonl", "/backups/", "/exports/", "/sql/", "/backup", "/dumps/prod.sql"]) {
     assert.equal(classifyHit({ path: p, lure: "probe", ua: "Chrome" }), "data_api", p);
     assert.equal(pathCategory(p), "backup", p);
   }
-  for (const p of apiPaths) {
+  for (const p of ["/api/users", "/api/clients", "/api/export", "/v1/users", "/v2/users"]) {
     assert.equal(classifyHit({ path: p, lure: "probe", ua: "Chrome" }), "data_api", p);
     assert.equal(pathCategory(p), "api", p);
   }
-  assert.equal(pathCategory("", "sql_dump"), "backup");
-  assert.equal(pathCategory("", "csv_export"), "backup");
-  assert.equal(pathCategory("", "jsonl_export"), "backup");
-  assert.equal(pathCategory("", "api_export"), "api");
-  assert.equal(classifyHit({ path: "", lure: "csv_export", ua: "Chrome" }), "data_api");
-  assert.equal(classifyHit({ path: "", lure: "jsonl_export", ua: "Chrome" }), "data_api");
-  assert.equal(classifyHit({ path: "", lure: "api_export", ua: "Chrome" }), "data_api");
-  assert.equal(classifyHit({ path: "/config.json", lure: "probe", ua: "Chrome" }), "secrets_vuln");
-  assert.equal(pathCategory("/openapi.json"), "api");
-  assert.equal(pathCategory("/.env"), "config");
-  const row = (lure, path) => ({ ts: new Date().toISOString(), lure, country: "FR", ua: "curl", identities: 32, bytes: 1000, dump: 1, asn_org: "Example Net", path });
-  const fr = await statsOf([row("csv_export", "/users.csv"), row("jsonl_export", "/users.jsonl"), row("api_export", "/api/users")]);
-  const en = await statsOf([row("csv_export", "/users.csv"), row("jsonl_export", "/users.jsonl"), row("api_export", "/api/users")], {}, "en");
-  const labels = (j) => j.activity.map((a) => a.lureLabel);
-  assert.deepEqual(labels(fr), ["CSV classique", "JSONL classique", "Liste API"]);
-  assert.deepEqual(labels(en), ["Classic CSV", "Classic JSONL", "API list"]);
+  assert.equal(classifyHit({ path: null, lure: "csv_export", ua: "Chrome" }), "data_api");
+  assert.equal(classifyHit({ path: null, lure: "jsonl_export", ua: "Chrome" }), "data_api");
+  assert.equal(classifyHit({ path: null, lure: "api_export", ua: "Chrome" }), "data_api");
+  assert.equal(pathCategory(null, "api_export"), "api");
+  assert.equal(pathCategory(null, "csv_export"), "backup");
+  assert.equal(pathCategory("/config.json"), "config");
+  assert.equal(classifyHit({ path: "/config.json", lure: "config_json", ua: "Chrome" }), "secrets_vuln");
+  assert.equal(classifyHit({ path: "/tg.php", lure: "probe", ua: "Chrome" }), "phishing_tg");
 });

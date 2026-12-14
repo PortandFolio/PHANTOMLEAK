@@ -1,3 +1,4 @@
+var INDEXNOW_KEY = "5f62beb42b861cbdcb5bd8e68068bd10";
 function dumpName(kind, week) {
   if (kind === "sql") return "quenhold_kyc_" + week + ".sql";
   if (kind === "custody") return "custody_export_" + week + ".csv";
@@ -12,6 +13,7 @@ function sitemapPaths(week) {
     "/docs",
     "/status",
     "/changelog",
+    "/llms.txt",
     "/openapi.json",
     "/swagger.json",
     "/login",
