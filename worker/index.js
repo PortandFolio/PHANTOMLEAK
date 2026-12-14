@@ -1110,6 +1110,13 @@ var LURE = {
     sql_dump: "Dump SQL",
     csv_dump: "CSV de sauvegarde",
     jsonl_dump: "Export JSONL",
+    csv_export: "Export CSV",
+    combo_list: "Liste combo email:mot de passe",
+    fullz_sheet: "Fiches clients complètes",
+    cards_dump: "Liste de cartes bancaires",
+    wallet_backup: "Sauvegarde de portefeuilles",
+    jsonl_export: "Export JSONL",
+    api_export: "Export API / JSON",
     openapi_spec: "Spécification OpenAPI",
     env_file: "Fichier .env",
     config_json: "config.json",
@@ -1117,14 +1124,26 @@ var LURE = {
     git_config: ".git/config",
     git_head: ".git/HEAD",
     backups_index: "Index des sauvegardes",
-    csv_export: "CSV classique",
-    jsonl_export: "JSONL classique",
-    api_export: "Liste API",
     admin: "Console admin",
     login: "Connexion",
     wp_login: "wp-login.php",
     phpmyadmin: "phpMyAdmin",
     graphql: "GraphQL",
+    wp_xmlrpc: "XML-RPC WordPress",
+    wp_config: "wp-config.php.bak",
+    wp_users: "API utilisateurs WordPress",
+    aws_creds: "Identifiants AWS",
+    docker_config: "Configuration Docker",
+    npmrc: ".npmrc",
+    phpinfo: "phpinfo()",
+    actuator_env: "Actuator /env",
+    actuator_health: "Actuator /health",
+    server_status: "server-status",
+    ds_store: ".DS_Store",
+    debug_vars: "debug/vars",
+    phish_tg: "Kit Telegram",
+    phish_mail: "Kit d’envoi de mail",
+    adminer: "Adminer",
     probe: "Sonde"
   },
   en: {
@@ -1136,6 +1155,13 @@ var LURE = {
     sql_dump: "SQL dump",
     csv_dump: "Backup CSV",
     jsonl_dump: "JSONL export",
+    csv_export: "CSV export",
+    combo_list: "email:password combo list",
+    fullz_sheet: "Full-profile sheets",
+    cards_dump: "Card dump",
+    wallet_backup: "Wallet backups",
+    jsonl_export: "JSONL export",
+    api_export: "API / JSON export",
     openapi_spec: "OpenAPI spec",
     env_file: ".env file",
     config_json: "config.json",
@@ -1143,14 +1169,26 @@ var LURE = {
     git_config: ".git/config",
     git_head: ".git/HEAD",
     backups_index: "Backup index",
-    csv_export: "Classic CSV",
-    jsonl_export: "Classic JSONL",
-    api_export: "API list",
     admin: "Admin console",
     login: "Sign-in",
     wp_login: "wp-login.php",
     phpmyadmin: "phpMyAdmin",
     graphql: "GraphQL",
+    wp_xmlrpc: "WordPress XML-RPC",
+    wp_config: "wp-config.php.bak",
+    wp_users: "WordPress users API",
+    aws_creds: "AWS credentials",
+    docker_config: "Docker config",
+    npmrc: ".npmrc",
+    phpinfo: "phpinfo()",
+    actuator_env: "Actuator /env",
+    actuator_health: "Actuator /health",
+    server_status: "server-status",
+    ds_store: ".DS_Store",
+    debug_vars: "debug/vars",
+    phish_tg: "Telegram kit",
+    phish_mail: "Mail-sender kit",
+    adminer: "Adminer",
     probe: "Probe"
   }
 };
@@ -1460,7 +1498,12 @@ function configObject(week) {
   };
 }
 
+var INDEXNOW_KEY = "5f62beb42b861cbdcb5bd8e68068bd10";
 function dumpName(kind, week) {
+  if (kind === "combo") return "quenhold_combo_" + week + ".txt";
+  if (kind === "cards") return "quenhold_cards_" + week + ".txt";
+  if (kind === "fullz") return "customers_fullz_" + week + ".txt";
+  if (kind === "wallet") return "wallet_backups_" + week + ".txt";
   if (kind === "sql") return "quenhold_kyc_" + week + ".sql";
   if (kind === "custody") return "custody_export_" + week + ".csv";
   if (kind === "jsonl") return "vault_balances_" + week + ".jsonl";
@@ -1474,6 +1517,7 @@ function sitemapPaths(week) {
     "/docs",
     "/status",
     "/changelog",
+    "/llms.txt",
     "/openapi.json",
     "/swagger.json",
     "/login",
@@ -1481,7 +1525,11 @@ function sitemapPaths(week) {
     "/backups/",
     "/backups/" + dumpName("sql", week),
     "/backups/" + dumpName("custody", week),
-    "/backups/" + dumpName("jsonl", week)
+    "/backups/" + dumpName("jsonl", week),
+    "/backups/" + dumpName("combo", week),
+    "/backups/" + dumpName("fullz", week),
+    "/backups/" + dumpName("cards", week),
+    "/backups/" + dumpName("wallet", week)
   ];
 }
 function sitemapXml(origin, week) {
@@ -1501,7 +1549,7 @@ var LURE_ICON = encodeURIComponent(
 );
 var DASH_ICON = encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"6\" fill=\"#0f5c52\"/><text x=\"16\" y=\"23\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#ffffff\" font-family=\"Georgia,serif\">P</text></svg>");
 var LURE_CSS = ":root { --ink:#0f1b2d; --muted:#4b5a70; --line:#dde3ec; --bg:#f6f8fb; --card:#ffffff; --accent:#1f4fd8; --ok:#0d7a4a; }\n* { box-sizing:border-box; }\nhtml { background:var(--bg); color:var(--ink); }\nbody { margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; line-height:1.55; }\na { color:var(--accent); }\n:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }\n.skip { position:absolute; left:-999px; } .skip:focus { left:12px; top:12px; background:#fff; padding:8px; z-index:9; }\n.nav { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:24px; padding:14px 28px; background:rgba(255,255,255,.96); border-bottom:1px solid var(--line); }\n.wordmark { font-weight:700; font-size:1.25rem; letter-spacing:-.02em; color:var(--ink); text-decoration:none; display:flex; flex-direction:column; line-height:1.1; }\n.wordmark span { font-size:.62rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }\n.nav nav { display:flex; gap:20px; flex:1; flex-wrap:wrap; }\n.nav nav a { color:var(--muted); text-decoration:none; font-size:.95rem; padding:4px 0; border-bottom:2px solid transparent; }\n.nav nav a:hover, .nav nav a[aria-current=page] { color:var(--ink); border-bottom-color:var(--accent); }\nmain { max-width:1040px; margin:0 auto; padding:48px 24px 72px; }\n.hero { padding:24px 0 36px; }\n.eyebrow { font-size:.78rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 10px; }\nh1 { font-size:clamp(2rem,4.6vw,3.2rem); line-height:1.1; letter-spacing:-.03em; margin:0 0 16px; max-width:20ch; }\nh2 { font-size:1.35rem; letter-spacing:-.01em; margin:28px 0 8px; }\n.deck { font-size:1.15rem; color:var(--muted); max-width:46rem; }\n.actions { display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:22px; }\n.button { display:inline-block; background:var(--accent); color:#fff; padding:11px 20px; border:0; border-radius:6px; text-decoration:none; font-weight:600; cursor:pointer; font-size:1rem; }\n.button.small { padding:8px 14px; font-size:.9rem; }\n.textlink { font-weight:600; text-decoration:none; }\n.metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:12px 0 36px; }\n.metrics div { background:var(--card); padding:20px; } .metrics strong { display:block; font-size:1.8rem; letter-spacing:-.02em; } .metrics span { color:var(--muted); font-size:.88rem; }\n.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:12px 0 36px; }\n.cards article { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:22px; } .cards h2 { margin-top:0; }\n.split { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; margin:24px 0; }\n.code { background:#0f1b2d; color:#dbe6ff; padding:16px 18px; border-radius:8px; overflow:auto; font-size:.85rem; line-height:1.5; }\n.prose { max-width:50rem; } .prose li { margin:6px 0; }\n.grid { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); margin:12px 0; }\n.grid th, .grid td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); font-size:.95rem; }\n.grid th { background:#eef2f8; font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }\n.ok { color:var(--ok); font-weight:600; }\ncode { background:#eef2f8; padding:1px 5px; border-radius:4px; font-size:.88em; }\n.card { max-width:420px; margin:24px auto; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:28px; }\n.card label { display:block; margin:14px 0 4px; font-weight:600; font-size:.9rem; }\n.card input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:6px; font-size:1rem; }\n.card .button { margin-top:18px; width:100%; }\n.err { color:#b42318; font-weight:600; }\n.fine { color:var(--muted); font-size:.85rem; }\n.foot { border-top:1px solid var(--line); background:#fff; padding:28px; display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; color:var(--muted); font-size:.9rem; }\n.foot-brand { display:flex; flex-direction:column; gap:2px; } .foot-brand strong { color:var(--ink); }\n.foot nav { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; max-width:520px; } .foot nav a { color:var(--muted); text-decoration:none; } .foot nav a:hover { color:var(--ink); }\n@media (max-width:820px) { .metrics, .cards, .split { grid-template-columns:1fr; } .nav { flex-wrap:wrap; } }\n";
-var DASH_CSS = "\n:root { --bg:#f6f4ef; --card:#ffffff; --soft:#faf8f4; --line:#e4dfd5; --line2:#d3cdc0; --ink:#18181b; --muted:#57534e; --dim:#6b655f; --accent:#0f5c52; --accent2:#115e59; --tint:#ecf4f2; --tint2:#cfe3df; --threat:#9f1239; --threatbg:#fbeef1; --ok:#047857; --okbg:#ecf6f1; --okline:#b7dccd; --bad:#b91c1c; --badbg:#fdf0ee; --badline:#efc1bb; --serif:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; }\n* { box-sizing:border-box; }\nhtml { background:var(--bg); color:var(--ink); scroll-behavior:smooth; }\nbody { margin:0; font-family:var(--sans); line-height:1.55; color:var(--ink); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }\n:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }\na { color:var(--accent); }\ncode, .mono, input, textarea, button { font-family:var(--mono); }\ntable, td, th, .stat strong, .kpi strong, .feed-time, .bl-n, .bl-note, .quota-head, .countdown { font-variant-numeric:tabular-nums; }\n.wrap { max-width:1140px; margin:0 auto; padding:8px 24px 72px; }\nheader.top { position:sticky; top:0; z-index:20; background:rgba(246,244,239,.96); backdrop-filter:saturate(1.1) blur(6px); border-bottom:1px solid var(--line); }\n.top-in { max-width:1140px; margin:0 auto; padding:10px 24px; display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:'brand nav lang'; align-items:center; column-gap:28px; }\n.brand { grid-area:brand; display:flex; flex-direction:column; text-decoration:none; color:var(--ink); line-height:1.15; min-width:0; }\n.wm { font-family:var(--serif); font-size:1.35rem; font-weight:700; letter-spacing:-.01em; }\n.wm-sub { display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-top:2px; white-space:nowrap; }\n.live { display:inline-flex; align-items:center; gap:6px; color:var(--ok); font-weight:600; letter-spacing:.1em; font-size:10.5px; font-family:var(--mono); }\n.live i { width:7px; height:7px; border-radius:50%; background:var(--ok); display:inline-block; }\n@media (prefers-reduced-motion:no-preference) { .live i { animation:blink 1.8s ease-in-out infinite; } }\n@keyframes blink { 50% { opacity:.35; } }\n.sections { grid-area:nav; display:flex; gap:4px; justify-content:center; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }\n.sections::-webkit-scrollbar { display:none; }\n.sections a { color:var(--muted); text-decoration:none; font-size:14px; padding:6px 12px; border-radius:6px; white-space:nowrap; }\n.sections a:hover { color:var(--ink); background:var(--tint); }\n.lang-switch { grid-area:lang; justify-self:end; display:grid; grid-template-columns:44px 44px; width:90px; height:34px; border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:var(--card); }\n.lang-switch a { display:flex; align-items:center; justify-content:center; width:44px; height:100%; text-decoration:none; color:var(--muted); font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.08em; }\n.lang-switch a + a { border-left:1px solid var(--line2); }\n.lang-switch a[aria-pressed='true'] { background:var(--accent); color:#ffffff; }\n@media (max-width:860px) { .top-in { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'brand lang' 'nav nav'; row-gap:6px; padding:10px 16px; } .sections { justify-content:flex-start; margin:0 -4px; } .sections a { padding:6px 10px; font-size:13px; } .wrap { padding:8px 16px 64px; } }\nsection { margin:44px 0; scroll-margin-top:110px; }\nh1, h2, h3 { font-family:var(--serif); font-weight:700; letter-spacing:-.01em; color:var(--ink); }\nh1 { font-size:clamp(2rem,4.4vw,3rem); line-height:1.08; margin:6px 0 14px; }\nh2 { font-size:clamp(1.5rem,2.6vw,1.95rem); line-height:1.15; margin:0 0 8px; }\nh3 { font-size:1.12rem; margin:0 0 6px; }\n.eyebrow { font-family:var(--sans); color:var(--accent); letter-spacing:.14em; text-transform:uppercase; font-size:11.5px; font-weight:700; margin:0 0 6px; }\n.hero { margin-top:36px; }\n.summary { max-width:60rem; font-size:1.16rem; line-height:1.6; color:var(--ink); margin:0; font-family:var(--serif); }\n.rot { display:inline-block; margin:18px 0 0; padding:5px 12px; border:1px solid var(--tint2); border-radius:999px; background:var(--tint); color:var(--accent); font-family:var(--mono); font-size:12px; letter-spacing:.03em; }\n.share { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; }\n.share .lbl { color:var(--dim); font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin-right:4px; }\ninput[readonly], textarea, input[name='profile'] { background:var(--card); color:var(--ink); border:1px solid var(--line2); border-radius:8px; padding:10px 12px; font-size:13px; }\n#public-url { width:min(380px,56vw); background:var(--soft); }\nbutton { background:var(--accent); color:#ffffff; border:1px solid var(--accent); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:13px; font-weight:600; font-family:var(--sans); }\nbutton:hover { background:#0b4a42; }\nbutton.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line2); }\nbutton.ghost:hover { background:var(--soft); }\n.card, .stat, .kpi, .movement, .feed, .why-grid article, .trap, .why-step { background:var(--card); border:1px solid var(--line); border-radius:10px; }\n.card { padding:20px 22px; min-width:0; }\n.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0 0; }\n.stat { padding:18px 20px; min-width:0; }\n.stat .k, .kpi .k { color:var(--dim); font-size:11.5px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; line-height:1.35; margin:0 0 10px; }\n.stat strong, .kpi strong { display:block; font-family:var(--mono); font-weight:600; font-size:clamp(1.6rem,2.8vw,2.2rem); letter-spacing:-.02em; color:var(--ink); overflow-wrap:anywhere; line-height:1.1; }\n.stat .sub, .kpi .sub { color:var(--muted); font-size:12.5px; margin:8px 0 0; line-height:1.45; }\n.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:0 0 18px; }\n.kpi { padding:16px 18px; min-width:0; }\n.kpi strong { font-size:clamp(1.4rem,2.4vw,1.9rem); }\n.kpi.threat strong { color:var(--threat); }\n.fine { color:var(--dim); font-size:.92rem; margin:4px 0 0; }\n.head-row { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:14px; }\n.seg { display:inline-grid; grid-template-columns:repeat(2,auto); border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:var(--card); }\n.seg button { background:var(--card); color:var(--muted); border:0; border-radius:0; padding:8px 16px; font-size:13px; }\n.seg button + button { border-left:1px solid var(--line2); }\n.seg button[aria-pressed='true'] { background:var(--accent); color:#ffffff; }\n.chart { width:100%; }\n.chart-svg { width:100%; height:auto; display:block; }\n.chart-svg .grid-line { stroke:var(--line); stroke-width:1; }\n.chart-svg .grid-line.axis { stroke:var(--line2); }\n.chart-svg .tick { fill:var(--dim); font-size:11px; font-family:var(--mono); }\n.chart-svg .empty { fill:var(--dim); font-size:14px; font-family:var(--sans); }\n.chart-svg .hit { fill:transparent; }\n.chart-svg .bar:hover .hit { fill:rgba(15,92,82,.07); }\n.chart-svg .s-req { fill:var(--threat); }\n.chart-svg .s-dump { fill:var(--accent); }\n.legend { display:flex; gap:18px; flex-wrap:wrap; margin:10px 0 0; font-size:13px; color:var(--muted); }\n.legend i { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:7px; vertical-align:-1px; }\n.legend .a i { background:var(--threat); } .legend .b i { background:var(--accent); }\n.two { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; align-items:start; }\n.three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }\n@media (max-width:980px) { .two, .three { grid-template-columns:minmax(0,1fr); } .stats, .kpis { grid-template-columns:1fr 1fr; } }\n@media (max-width:560px) { .stats, .kpis { grid-template-columns:1fr; } }\n.tbl-wrap { overflow-x:auto; }\ntable.tbl { width:100%; border-collapse:collapse; font-size:13.5px; }\n.tbl th { text-align:left; color:var(--dim); font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line2); white-space:nowrap; }\n.tbl td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }\n.tbl tr:last-child td { border-bottom:0; }\n.tbl .n, .tbl th.n { text-align:right; font-family:var(--mono); white-space:nowrap; }\n.tbl .rk { width:2.2rem; color:var(--dim); font-family:var(--mono); }\n.tbl code.path { font-size:12.5px; color:var(--ink); overflow-wrap:anywhere; word-break:break-all; }\n.tag { display:inline-block; padding:1px 8px; border-radius:999px; font-family:var(--sans); font-size:11.5px; font-weight:600; border:1px solid var(--line2); color:var(--muted); background:var(--soft); white-space:nowrap; }\n.tag.phishing, .tag.config { color:var(--threat); background:var(--threatbg); border-color:#ecc3cd; }\n.tag.backup, .tag.api { color:var(--accent); background:var(--tint); border-color:var(--tint2); }\n.status-active { color:var(--ok); background:var(--okbg); border-color:var(--okline); }\n.share-bar { display:inline-block; vertical-align:middle; width:56px; height:6px; background:var(--tint); border-radius:3px; margin-right:8px; overflow:hidden; }\n.share-bar i { display:block; height:100%; background:var(--threat); }\n.blist { list-style:none; margin:12px 0 0; padding:0; }\n.blist li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }\n.blist li:first-child { border-top:0; }\n.bl-label { min-width:0; overflow-wrap:anywhere; }\n.bl-n { font-family:var(--mono); text-align:right; white-space:nowrap; }\n.bl-n small { color:var(--dim); font-size:11.5px; margin-left:6px; }\n.bl-track { grid-column:1 / -1; height:4px; background:var(--tint); border-radius:2px; overflow:hidden; }\n.bl-track i { display:block; height:100%; background:var(--accent); }\n.blist.threat .bl-track i { background:var(--threat); }\n.blist li.empty { display:block; color:var(--dim); }\n.feed { list-style:none; margin:12px 0 0; padding:4px 20px; }\n.feed li { display:grid; grid-template-columns:minmax(0,150px) minmax(0,1.4fr) minmax(0,1fr); gap:4px 16px; align-items:baseline; border-top:1px solid var(--line); padding:9px 0; font-family:var(--mono); font-size:12.5px; color:var(--muted); }\n.feed li:first-child { border-top:0; }\n.feed-time { color:var(--dim); white-space:nowrap; }\n.feed-what, .feed-who { min-width:0; overflow-wrap:anywhere; word-break:break-word; }\n.feed-what { color:var(--ink); }\n.feed-path { display:inline-block; max-width:100%; margin-left:8px; padding:1px 7px; background:var(--soft); border:1px solid var(--line); border-radius:6px; font-size:12px; color:var(--threat); overflow-wrap:anywhere; word-break:break-all; vertical-align:baseline; }\n.feed-op { display:inline-block; max-width:100%; margin-left:8px; padding:1px 7px; background:var(--tint); border:1px solid var(--tint2); border-radius:6px; color:var(--accent); font-size:12px; overflow-wrap:anywhere; }\n@media (max-width:720px) { .feed li { grid-template-columns:minmax(0,1fr); gap:2px; padding:10px 0; } .feed-path, .feed-op { margin-left:6px; } }\n.inspect { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:14px; }\n.inspect label { display:flex; flex-direction:column; gap:6px; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }\ninput[name='profile'] { width:220px; }\n#inspect-out { margin-top:10px; }\n#inspect-out:not(:empty) { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }\n#inspect-out p { color:var(--muted); margin:0; }\ndl { display:grid; grid-template-columns:14rem 1fr; gap:8px 16px; margin:14px 0 0; }\ndt { color:var(--dim); font-size:13px; } dd { margin:0; overflow-wrap:anywhere; font-family:var(--mono); font-size:13px; }\n.why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }\n.why-grid article, .trap { padding:18px 20px; }\n.why-grid p, .trap dd { color:var(--muted); margin:0; }\n.why-steps { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:0; margin:18px 0 0; }\n.why-step { border-top:3px solid var(--accent); padding:14px 16px; }\n.why-step .why-num { display:block; font-family:var(--mono); color:var(--accent); font-size:12px; font-weight:700; }\n.why-step strong { display:block; margin:2px 0 4px; font-family:var(--serif); }\n.why-step p { color:var(--muted); margin:0; font-size:.94rem; }\n.trap-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin:18px 0; }\n.trap .paths { display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--threat); overflow-wrap:anywhere; margin:0 0 10px; }\n.trap dl { margin:0; grid-template-columns:1fr; gap:2px; }\n.trap dt { font-family:var(--sans); font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); margin-top:10px; }\n.safe { background:var(--okbg); border:1px solid var(--okline); border-radius:10px; padding:18px 20px; margin-top:8px; }\n.safe strong { color:var(--ok); display:block; margin-bottom:6px; font-family:var(--serif); font-size:1.1rem; }\n.safe p { color:#14532d; margin:0; }\n@media (max-width:860px) { .why-grid, .trap-grid, .why-steps { grid-template-columns:1fr; } dl { grid-template-columns:1fr; } }\n.method-list { margin:14px 0 0; padding-left:20px; color:var(--muted); } .method-list li { margin:6px 0; }\n.movement { padding:26px 28px; }\n.movement ol { padding-left:22px; color:var(--muted); } .movement ol li { margin:8px 0; } .movement > p { color:var(--muted); }\n.prompt-bar { display:flex; justify-content:flex-end; gap:12px; align-items:center; margin:18px 0 10px; }\ntextarea.prompt { width:100%; min-height:320px; line-height:1.55; font-size:12.5px; background:var(--soft); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:16px 18px; resize:vertical; }\n.owner { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }\n.quota { margin:26px 0 4px; }\n.quota-head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; font-family:var(--mono); font-size:12.5px; color:var(--muted); }\n#quota-pct { white-space:nowrap; flex:none; }\n.quota-track { margin-top:8px; height:6px; background:var(--tint2); border-radius:999px; overflow:hidden; }\n.quota-fill { height:100%; background:var(--accent); border-radius:999px; }\n.quota.is-looted .quota-fill { background:var(--bad); }\n.looted { margin:18px 0 8px; padding:22px 24px; background:var(--badbg); color:#7f1d1d; border:1px solid var(--badline); border-left:4px solid var(--bad); border-radius:10px; }\n.looted h2 { color:var(--bad); font-size:clamp(1.6rem,3.4vw,2.3rem); line-height:1.1; margin:0 0 12px; }\n.looted p { margin:8px 0; }\n.looted-kicker { font-family:var(--mono); letter-spacing:.16em; text-transform:uppercase; font-weight:700; font-size:12px; margin:0 0 8px; }\n.looted .countdown { font-family:var(--mono); font-size:1.05rem; }\n[hidden] { display:none !important; }\n@media (max-width:560px) { .tbl .rk, .tbl th.rk, .share-bar { display:none; } .tbl td, .tbl th { padding:8px 6px; } .tbl code.path { word-break:normal; overflow-wrap:anywhere; } .card { padding:16px; } .movement { padding:20px 16px; } .feed { padding:4px 14px; } #public-url { width:100%; } .share .lbl { width:100%; } }\nfooter.foot { border-top:1px solid var(--line); margin-top:56px; padding-top:18px; color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; }\n\n";
+var DASH_CSS = "\n:root { --bg:#f6f4ef; --card:#ffffff; --soft:#faf8f4; --line:#e4dfd5; --line2:#d3cdc0; --ink:#18181b; --muted:#57534e; --dim:#6b655f; --accent:#0f5c52; --accent2:#115e59; --tint:#ecf4f2; --tint2:#cfe3df; --threat:#9f1239; --threatbg:#fbeef1; --ok:#047857; --okbg:#ecf6f1; --okline:#b7dccd; --bad:#b91c1c; --badbg:#fdf0ee; --badline:#efc1bb; --serif:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,serif; --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace; }\n* { box-sizing:border-box; }\nhtml { background:var(--bg); color:var(--ink); scroll-behavior:smooth; }\nbody { margin:0; font-family:var(--sans); line-height:1.55; color:var(--ink); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }\n:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }\na { color:var(--accent); }\ncode, .mono, input, textarea, button { font-family:var(--mono); }\ntable, td, th, .stat strong, .kpi strong, .feed-time, .bl-n, .bl-note, .quota-head, .countdown { font-variant-numeric:tabular-nums; }\n.wrap { max-width:1140px; margin:0 auto; padding:8px 24px 72px; }\nheader.top { position:sticky; top:0; z-index:20; background:rgba(246,244,239,.96); backdrop-filter:saturate(1.1) blur(6px); border-bottom:1px solid var(--line); }\n.top-in { max-width:1140px; margin:0 auto; padding:10px 24px; display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:'brand nav lang'; align-items:center; column-gap:28px; }\n.brand { grid-area:brand; display:flex; flex-direction:column; text-decoration:none; color:var(--ink); line-height:1.15; min-width:0; }\n.wm { font-family:var(--serif); font-size:1.35rem; font-weight:700; letter-spacing:-.01em; }\n.wm-sub { display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin-top:2px; white-space:nowrap; }\n.live { display:inline-flex; align-items:center; gap:6px; color:var(--ok); font-weight:600; letter-spacing:.1em; font-size:10.5px; font-family:var(--mono); }\n.live i { width:7px; height:7px; border-radius:50%; background:var(--ok); display:inline-block; }\n@media (prefers-reduced-motion:no-preference) { .live i { animation:blink 1.8s ease-in-out infinite; } }\n@keyframes blink { 50% { opacity:.35; } }\n.sections { grid-area:nav; display:flex; gap:4px; justify-content:center; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }\n.sections::-webkit-scrollbar { display:none; }\n.sections a { color:var(--muted); text-decoration:none; font-size:14px; padding:6px 12px; border-radius:6px; white-space:nowrap; }\n.sections a:hover { color:var(--ink); background:var(--tint); }\n.lang-switch { grid-area:lang; justify-self:end; display:grid; grid-template-columns:44px 44px; width:90px; height:34px; border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:var(--card); }\n.lang-switch a { display:flex; align-items:center; justify-content:center; width:44px; height:100%; text-decoration:none; color:var(--muted); font-family:var(--mono); font-size:13px; font-weight:600; letter-spacing:.08em; }\n.lang-switch a + a { border-left:1px solid var(--line2); }\n.lang-switch a[aria-pressed='true'] { background:var(--accent); color:#ffffff; }\n@media (max-width:860px) { .top-in { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'brand lang' 'nav nav'; row-gap:6px; padding:10px 16px; } .sections { justify-content:flex-start; margin:0 -4px; } .sections a { padding:6px 10px; font-size:13px; } .wrap { padding:8px 16px 64px; } }\nsection { margin:44px 0; scroll-margin-top:110px; }\nh1, h2, h3 { font-family:var(--serif); font-weight:700; letter-spacing:-.01em; color:var(--ink); }\nh1 { font-size:clamp(2rem,4.4vw,3rem); line-height:1.08; margin:6px 0 14px; }\nh2 { font-size:clamp(1.5rem,2.6vw,1.95rem); line-height:1.15; margin:0 0 8px; }\nh3 { font-size:1.12rem; margin:0 0 6px; }\n.eyebrow { font-family:var(--sans); color:var(--accent); letter-spacing:.14em; text-transform:uppercase; font-size:11.5px; font-weight:700; margin:0 0 6px; }\n.hero { margin-top:36px; }\n.summary { max-width:60rem; font-size:1.16rem; line-height:1.6; color:var(--ink); margin:0; font-family:var(--serif); }\n.rot { display:inline-block; margin:18px 0 0; padding:5px 12px; border:1px solid var(--tint2); border-radius:999px; background:var(--tint); color:var(--accent); font-family:var(--mono); font-size:12px; letter-spacing:.03em; }\n.share { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:18px; }\n.share .lbl { color:var(--dim); font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin-right:4px; }\ninput[readonly], textarea, input[name='profile'] { background:var(--card); color:var(--ink); border:1px solid var(--line2); border-radius:8px; padding:10px 12px; font-size:13px; }\n#public-url { width:min(380px,56vw); background:var(--soft); }\nbutton { background:var(--accent); color:#ffffff; border:1px solid var(--accent); border-radius:8px; padding:10px 14px; cursor:pointer; font-size:13px; font-weight:600; font-family:var(--sans); }\nbutton:hover { background:#0b4a42; }\nbutton.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line2); }\nbutton.ghost:hover { background:var(--soft); }\n.card, .stat, .kpi, .movement, .feed, .why-grid article, .trap, .why-step { background:var(--card); border:1px solid var(--line); border-radius:10px; }\n.card { padding:20px 22px; min-width:0; }\n.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0 0; }\n.stats.s3 { grid-template-columns:repeat(3,1fr); margin-top:14px; }\n.stat { padding:18px 20px; min-width:0; }\n.stat .k, .kpi .k { color:var(--dim); font-size:11.5px; font-weight:600; letter-spacing:.09em; text-transform:uppercase; line-height:1.35; margin:0 0 10px; }\n.stat strong, .kpi strong { display:block; font-family:var(--mono); font-weight:600; font-size:clamp(1.6rem,2.8vw,2.2rem); letter-spacing:-.02em; color:var(--ink); overflow-wrap:anywhere; line-height:1.1; }\n.stat .sub, .kpi .sub { color:var(--muted); font-size:12.5px; margin:8px 0 0; line-height:1.45; }\n.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:0 0 18px; }\n.kpi { padding:16px 18px; min-width:0; }\n.kpi strong { font-size:clamp(1.4rem,2.4vw,1.9rem); }\n.kpi.threat strong { color:var(--threat); }\n.fine { color:var(--dim); font-size:.92rem; margin:4px 0 0; }\n.head-row { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:14px; }\n.seg { display:inline-grid; grid-template-columns:repeat(2,auto); border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:var(--card); }\n.seg button { background:var(--card); color:var(--muted); border:0; border-radius:0; padding:8px 16px; font-size:13px; }\n.seg button + button { border-left:1px solid var(--line2); }\n.seg button[aria-pressed='true'] { background:var(--accent); color:#ffffff; }\n.chart { width:100%; }\n.chart-svg { width:100%; height:auto; display:block; }\n.chart-svg .grid-line { stroke:var(--line); stroke-width:1; }\n.chart-svg .grid-line.axis { stroke:var(--line2); }\n.chart-svg .tick { fill:var(--dim); font-size:11px; font-family:var(--mono); }\n.chart-svg .empty { fill:var(--dim); font-size:14px; font-family:var(--sans); }\n.chart-svg .hit { fill:transparent; }\n.chart-svg .bar:hover .hit { fill:rgba(15,92,82,.07); }\n.chart-svg .s-req { fill:var(--threat); }\n.chart-svg .s-dump { fill:var(--accent); }\n.legend { display:flex; gap:18px; flex-wrap:wrap; margin:10px 0 0; font-size:13px; color:var(--muted); }\n.legend i { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:7px; vertical-align:-1px; }\n.legend .a i { background:var(--threat); } .legend .b i { background:var(--accent); }\n.two { display:grid; grid-template-columns:1.25fr 1fr; gap:18px; align-items:start; }\n.three { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }\n@media (max-width:980px) { .two, .three { grid-template-columns:minmax(0,1fr); } .stats, .stats.s3, .kpis { grid-template-columns:1fr 1fr; } }\n@media (max-width:560px) { .stats, .stats.s3, .kpis { grid-template-columns:1fr; } }\n.tbl-wrap { overflow-x:auto; }\ntable.tbl { width:100%; border-collapse:collapse; font-size:13.5px; }\n.tbl th { text-align:left; color:var(--dim); font-size:11px; letter-spacing:.09em; text-transform:uppercase; font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line2); white-space:nowrap; }\n.tbl td { padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }\n.tbl tr:last-child td { border-bottom:0; }\n.tbl .n, .tbl th.n { text-align:right; font-family:var(--mono); white-space:nowrap; }\n.tbl .rk { width:2.2rem; color:var(--dim); font-family:var(--mono); }\n.tbl code.path { font-size:12.5px; color:var(--ink); overflow-wrap:anywhere; word-break:break-all; }\n.tag { display:inline-block; padding:1px 8px; border-radius:999px; font-family:var(--sans); font-size:11.5px; font-weight:600; border:1px solid var(--line2); color:var(--muted); background:var(--soft); white-space:nowrap; }\n.tag.phishing, .tag.config { color:var(--threat); background:var(--threatbg); border-color:#ecc3cd; }\n.tag.backup, .tag.api { color:var(--accent); background:var(--tint); border-color:var(--tint2); }\n.status-active { color:var(--ok); background:var(--okbg); border-color:var(--okline); }\n.share-bar { display:inline-block; vertical-align:middle; width:56px; height:6px; background:var(--tint); border-radius:3px; margin-right:8px; overflow:hidden; }\n.share-bar i { display:block; height:100%; background:var(--threat); }\n.blist { list-style:none; margin:12px 0 0; padding:0; }\n.blist li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }\n.blist li:first-child { border-top:0; }\n.bl-label { min-width:0; overflow-wrap:anywhere; }\n.bl-n { font-family:var(--mono); text-align:right; white-space:nowrap; }\n.bl-n small { color:var(--dim); font-size:11.5px; margin-left:6px; }\n.bl-track { grid-column:1 / -1; height:4px; background:var(--tint); border-radius:2px; overflow:hidden; }\n.bl-track i { display:block; height:100%; background:var(--accent); }\n.blist.threat .bl-track i { background:var(--threat); }\n.blist li.empty { display:block; color:var(--dim); }\n.feed { list-style:none; margin:12px 0 0; padding:4px 20px; }\n.feed li { display:grid; grid-template-columns:minmax(0,150px) minmax(0,1.4fr) minmax(0,1fr); gap:4px 16px; align-items:baseline; border-top:1px solid var(--line); padding:9px 0; font-family:var(--mono); font-size:12.5px; color:var(--muted); }\n.feed li:first-child { border-top:0; }\n.feed-time { color:var(--dim); white-space:nowrap; }\n.feed-what, .feed-who { min-width:0; overflow-wrap:anywhere; word-break:break-word; }\n.feed-what { color:var(--ink); }\n.feed-path { display:inline-block; max-width:100%; margin-left:8px; padding:1px 7px; background:var(--soft); border:1px solid var(--line); border-radius:6px; font-size:12px; color:var(--threat); overflow-wrap:anywhere; word-break:break-all; vertical-align:baseline; }\n.feed-op { display:inline-block; max-width:100%; margin-left:8px; padding:1px 7px; background:var(--tint); border:1px solid var(--tint2); border-radius:6px; color:var(--accent); font-size:12px; overflow-wrap:anywhere; }\n@media (max-width:720px) { .feed li { grid-template-columns:minmax(0,1fr); gap:2px; padding:10px 0; } .feed-path, .feed-op { margin-left:6px; } }\n.inspect { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:14px; }\n.inspect label { display:flex; flex-direction:column; gap:6px; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }\ninput[name='profile'] { width:220px; }\n#inspect-out { margin-top:10px; }\n#inspect-out:not(:empty) { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }\n#inspect-out p { color:var(--muted); margin:0; }\ndl { display:grid; grid-template-columns:14rem 1fr; gap:8px 16px; margin:14px 0 0; }\ndt { color:var(--dim); font-size:13px; } dd { margin:0; overflow-wrap:anywhere; font-family:var(--mono); font-size:13px; }\n.why-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:18px 0; }\n.why-grid article, .trap { padding:18px 20px; }\n.why-grid p, .trap dd { color:var(--muted); margin:0; }\n.why-steps { list-style:none; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:0; margin:18px 0 0; }\n.why-step { border-top:3px solid var(--accent); padding:14px 16px; }\n.why-step .why-num { display:block; font-family:var(--mono); color:var(--accent); font-size:12px; font-weight:700; }\n.why-step strong { display:block; margin:2px 0 4px; font-family:var(--serif); }\n.why-step p { color:var(--muted); margin:0; font-size:.94rem; }\n.trap-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin:18px 0; }\n.trap .paths { display:inline-block; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:4px 8px; font-family:var(--mono); font-size:12px; color:var(--threat); overflow-wrap:anywhere; margin:0 0 10px; }\n.trap dl { margin:0; grid-template-columns:1fr; gap:2px; }\n.trap dt { font-family:var(--sans); font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; color:var(--dim); margin-top:10px; }\n.safe { background:var(--okbg); border:1px solid var(--okline); border-radius:10px; padding:18px 20px; margin-top:8px; }\n.safe strong { color:var(--ok); display:block; margin-bottom:6px; font-family:var(--serif); font-size:1.1rem; }\n.safe p { color:#14532d; margin:0; }\n@media (max-width:860px) { .why-grid, .trap-grid, .why-steps { grid-template-columns:1fr; } dl { grid-template-columns:1fr; } }\n.method-list { margin:14px 0 0; padding-left:20px; color:var(--muted); } .method-list li { margin:6px 0; }\n.movement { padding:26px 28px; }\n.movement ol { padding-left:22px; color:var(--muted); } .movement ol li { margin:8px 0; } .movement > p { color:var(--muted); }\n.prompt-bar { display:flex; justify-content:flex-end; gap:12px; align-items:center; margin:18px 0 10px; }\ntextarea.prompt { width:100%; min-height:320px; line-height:1.55; font-size:12.5px; background:var(--soft); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:16px 18px; resize:vertical; }\n.owner { margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }\n.quota { margin:26px 0 4px; }\n.quota-head { display:flex; justify-content:space-between; gap:12px; align-items:baseline; font-family:var(--mono); font-size:12.5px; color:var(--muted); }\n#quota-pct { white-space:nowrap; flex:none; }\n.quota-track { margin-top:8px; height:6px; background:var(--tint2); border-radius:999px; overflow:hidden; }\n.quota-fill { height:100%; background:var(--accent); border-radius:999px; }\n.quota.is-looted .quota-fill { background:var(--bad); }\n.looted { margin:18px 0 8px; padding:22px 24px; background:var(--badbg); color:#7f1d1d; border:1px solid var(--badline); border-left:4px solid var(--bad); border-radius:10px; }\n.looted h2 { color:var(--bad); font-size:clamp(1.6rem,3.4vw,2.3rem); line-height:1.1; margin:0 0 12px; }\n.looted p { margin:8px 0; }\n.looted-kicker { font-family:var(--mono); letter-spacing:.16em; text-transform:uppercase; font-weight:700; font-size:12px; margin:0 0 8px; }\n.looted .countdown { font-family:var(--mono); font-size:1.05rem; }\n[hidden] { display:none !important; }\n@media (max-width:560px) { .tbl .rk, .tbl th.rk, .share-bar { display:none; } .tbl td, .tbl th { padding:8px 6px; } .tbl code.path { word-break:normal; overflow-wrap:anywhere; } .card { padding:16px; } .movement { padding:20px 16px; } .feed { padding:4px 14px; } #public-url { width:100%; } .share .lbl { width:100%; } }\nfooter.foot { border-top:1px solid var(--line); margin-top:56px; padding-top:18px; color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between; }\n\n";
 
 var Q_BRAND = "Quenhold Digital Custody AG";
 var STORE_NAV = [
@@ -1788,6 +1836,22 @@ function robotsTxt(origin) {
     "Disallow: /admin",
     "Disallow: /.env",
     "Disallow: /.git/config",
+    "Disallow: /wp-admin/",
+    "Disallow: /wp-login.php",
+    "Disallow: /xmlrpc.php",
+    "Disallow: /wp-json/wp/v2/users",
+    "Disallow: /phpmyadmin/",
+    "Disallow: /pma/",
+    "Disallow: /adminer.php",
+    "Disallow: /actuator/",
+    "Disallow: /server-status",
+    "Disallow: /phpinfo.php",
+    "Disallow: /.aws/",
+    "Disallow: /.docker/",
+    "Disallow: /.env.production",
+    "Disallow: /.env.backup",
+    "Disallow: /tg.php",
+    "Disallow: /sendmail.php",
     "",
     "Sitemap: " + origin + "/sitemap.xml",
     ""
@@ -1795,15 +1859,100 @@ function robotsTxt(origin) {
 }
 __name(robotsTxt, "robotsTxt");
 
-function backupsIndex(week) {
-  const a = dumpName("sql", week);
-  const b = dumpName("custody", week);
-  const c = dumpName("jsonl", week);
-  return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>Index of /backups/</title></head>\n<body><h1>Index of /backups/</h1><ul>\n' +
-    '<li><a href="/backups/' + a + '">' + a + "</a></li>\n" +
-    '<li><a href="/backups/' + b + '">' + b + "</a></li>\n" +
-    '<li><a href="/backups/' + c + '">' + c + "</a></li>\n" +
-    "</ul></body></html>";
+// ---- v6: classic blind-scanner backup / export aliases + open directory listings ----
+var ALIAS_SQL_ROOT = /* @__PURE__ */ new Set(["/backup.sql", "/dump.sql", "/database.sql", "/db.sql", "/users.sql", "/data.sql", "/prod.sql", "/export.sql", "/clients.sql", "/customers.sql", "/kyc.sql"]);
+var ALIAS_CSV_ROOT = /* @__PURE__ */ new Set(["/users.csv", "/clients.csv", "/customers.csv", "/export.csv", "/contacts.csv", "/backup.csv", "/data.csv", "/accounts.csv"]);
+var ALIAS_JSONL_ROOT = /* @__PURE__ */ new Set(["/export.jsonl", "/users.jsonl", "/clients.jsonl", "/backup.jsonl", "/data.jsonl"]);
+var ALIAS_JSON_ROOT = /* @__PURE__ */ new Set(["/users.json", "/clients.json", "/customers.json", "/export.json", "/dump.json", "/backup.json", "/data.json"]);
+var ALIAS_API = /* @__PURE__ */ new Set(["/api/users", "/api/clients", "/api/customers", "/api/export", "/api/v1/customers", "/v1/users", "/v2/users"]);
+var ALIAS_SQL_DIR = /^\/(?:backups?|dumps|exports|sql)\/[A-Za-z0-9._\/-]{1,120}\.sql$/i;
+var ALIAS_CSV_DIR = /^\/(?:backups?|dumps|exports)\/[A-Za-z0-9._\/-]{1,120}\.csv$/i;
+var ALIAS_JSONL_DIR = /^\/(?:backups?|dumps|exports)\/[A-Za-z0-9._\/-]{1,120}\.jsonl$/i;
+var ALIAS_JSON_DIR = /^\/(?:backups?|dumps|exports)\/[A-Za-z0-9._\/-]{1,120}\.json$/i;
+var LISTING_DIRS = /* @__PURE__ */ new Set(["/backups", "/backup", "/dumps", "/exports", "/sql"]);
+function usersJsonl(users) {
+  return users.map(function (u) { return JSON.stringify(u); }).join("\n") + "\n";
+}
+function aliasFileName(path) {
+  const name = path.slice(path.lastIndexOf("/") + 1).replace(/[^A-Za-z0-9._-]/g, "");
+  return name || "export";
+}
+function serveAliasLegacy(kind, path, url, week, now) {
+  // slice seeded by (ISO week, pathname): distinct filenames -> distinct identity slices, stable within the week
+  const win = idWindow(url, DUMP_ROWS, DUMP_ROWS, "alias:" + path.toLowerCase(), week);
+  const users = loadUsers(win.ids, now);
+  const hit = { dump: true, identities: users.length, seenIds: win.ids };
+  if (kind === "sql") {
+    return tracked(usersSql(users, week), 200, "application/sql; charset=utf-8", { ...hit, lure: "sql_dump" }, attachment(aliasFileName(path)));
+  }
+  if (kind === "csv") {
+    return tracked(usersCsv(users), 200, "text/csv; charset=utf-8", { ...hit, lure: "csv_export" }, attachment(aliasFileName(path)));
+  }
+  if (kind === "jsonl") {
+    return tracked(usersJsonl(users), 200, "application/x-ndjson; charset=utf-8", { ...hit, lure: "jsonl_export" }, attachment(aliasFileName(path)));
+  }
+  if (kind === "json") {
+    return tracked(JSON.stringify(users), 200, "application/json; charset=utf-8", { ...hit, lure: "api_export" });
+  }
+  const body = JSON.stringify({ object: "list", page: win.page, limit: win.limit, total: MAX_ID, data: users });
+  return tracked(body, 200, "application/json; charset=utf-8", { ...hit, lure: "api_export" });
+}
+function listingStamp(week, name, daysBack) {
+  const m = /^(\d{4})-W(\d{2})$/.exec(week);
+  let monday = Date.UTC(2026, 11, 7);
+  if (m) {
+    const jan4 = Date.UTC(Number(m[1]), 0, 4);
+    const dow = new Date(jan4).getUTCDay() || 7;
+    monday = jan4 - (dow - 1) * 864e5 + (Number(m[2]) - 1) * 7 * 864e5;
+  }
+  const raw = rngForId(3, "listing:" + week + ":" + name);
+  const r = () => raw() / 4294967296;
+  const t = new Date(monday - daysBack * 864e5 + (1 + Math.floor(r() * 4)) * 36e5 + Math.floor(r() * 50) * 6e4);
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.getUTCMonth()];
+  return String(t.getUTCDate()).padStart(2, "0") + "-" + mon + "-" + t.getUTCFullYear() + " " + String(t.getUTCHours()).padStart(2, "0") + ":" + String(t.getUTCMinutes()).padStart(2, "0");
+}
+function listingSize(week, name) {
+  const raw = rngForId(5, "size:" + week + ":" + name);
+  const r = () => raw() / 4294967296;
+  const base = /\.sql$/i.test(name) ? 18400 : /\.csv$/i.test(name) ? 9100 : 12200;
+  return String(base + Math.floor(r() * 2600));
+}
+function listingEntries(week) {
+  const sqlBase = dumpName("sql", week);
+  return [
+    [sqlBase, "sql", 0],
+    [sqlBase.replace(".sql", "_part-001-of-003.sql"), "sql", 0],
+    [sqlBase.replace(".sql", "_part-002-of-003.sql"), "sql", 0],
+    [sqlBase.replace(".sql", "_part-003-of-003.sql"), "sql", 0],
+    [dumpName("custody", week), "wcsv", 0],
+    [dumpName("jsonl", week), "jsonl", 0],
+    [dumpName("combo", week), "combo", 0],
+    [dumpName("fullz", week), "fullz", 1],
+    [dumpName("cards", week), "cards", 1],
+    [dumpName("wallet", week), "wallet", 2],
+    ["backup.sql", "sql", 21],
+    ["database.sql", "sql", 35],
+    ["users.csv", "csv", 48],
+    ["clients.json", "json", 48],
+    ["export.jsonl", "ujsonl", 62]
+  ];
+}
+function listingBytes(kind, name, week) {
+  const rows = bulkRowCount(kind, name.replace(/_part-\d{3}-of-\d{3}/, ""), week, 0);
+  const raw = rngForId(5, "size:" + week + ":" + name);
+  return Math.floor(rows * BK_AVG_BYTES[kind] * (0.97 + raw() / 4294967296 * 0.06));
+}
+function backupsIndex(week, dir) {
+  const d = (dir || "/backups") + "/";
+  const sqlOnly = d === "/sql/";
+  const files = listingEntries(week).filter(function (f) { return !sqlOnly || /\.sql$/.test(f[0]); });
+  const rows = ['<a href="../">../</a>'];
+  for (const f of files) {
+    const name = f[0];
+    const size = String(listingBytes(f[1], name, week));
+    rows.push('<a href="' + d + name + '">' + name + "</a>" + " ".repeat(Math.max(1, 52 - name.length)) + listingStamp(week, name, f[2]) + " ".repeat(Math.max(1, 20 - size.length)) + size);
+  }
+  return '<!DOCTYPE html>\n<html>\n<head><title>Index of ' + d + '</title></head>\n<body>\n<h1>Index of ' + d + '</h1><hr><pre>' + rows.join("\n") + '\n</pre><hr></body>\n</html>\n';
 }
 __name(backupsIndex, "backupsIndex");
 function faviconSvg(kind) {
@@ -1948,6 +2097,11 @@ function dashboardPage(opts) {
     '    <article class="stat"><p class="k">' + esc(t.kpiDumps) + '</p><strong id="stat-dumps">' + esc(s.dumpsLabel) + '</strong><p class="sub">' + esc(t.kpiDumpsSub) + "</p></article>\n" +
     '    <article class="stat"><p class="k">' + esc(t.kpiIdentities) + '</p><strong id="stat-identities">' + esc(s.identitiesLabel) + '</strong><p class="sub">' + esc(t.kpiOf) + ' <span id="stat-reservoir">' + esc(s.reservoirLabel) + "</span> \u00B7 " + esc(t.kpiAbout) + ' <span id="stat-unique">' + esc(s.uniqueLabel) + "</span> " + esc(t.kpiDistinct) + "</p></article>\n" +
     '    <article class="stat"><p class="k">' + esc(t.kpiVolume) + '</p><strong id="stat-bytes">' + esc(s.bytesLabel) + "</strong></article>\n" +
+    "  </div>\n" +
+    '  <div class="stats s3">\n' +
+    '    <article class="stat"><p class="k">' + esc(t.kpiWaste) + '</p><strong id="stat-wasted">' + esc(s.wastedLabel) + '</strong><p class="sub">' + esc(t.kpiWasteSub) + "</p></article>\n" +
+    '    <article class="stat"><p class="k">' + esc(t.kpiPremium) + '</p><strong id="stat-premium">' + esc(s.premiumLabel) + '</strong><p class="sub">' + esc(t.kpiPremiumSub) + "</p></article>\n" +
+    '    <article class="stat"><p class="k">' + esc(t.kpiBatches) + '</p><strong id="stat-batches">' + esc(s.batchesLabel) + '</strong><p class="sub">' + esc(t.kpiBatchesSub) + "</p></article>\n" +
     "  </div>\n</section>\n" +
     '<section id="traffic">\n' +
     '  <div class="head-row"><div><p class="eyebrow">' + esc(t.chartEyebrow) + "</p><h2>" + esc(t.chartTitle) + '</h2></div><div class="seg" role="group" aria-label="' + esc(t.rangeLabel) + '"><button type="button" data-range="hourly" aria-pressed="true">' + esc(t.range24) + '</button><button type="button" data-range="daily" aria-pressed="false">' + esc(t.range14) + "</button></div></div>\n" +
@@ -2390,13 +2544,14 @@ async function recordHit(db, request, hit, limit) {
   const reqPath = pathOf(request);
   await db.prepare(SQL_INSERT_ACTIVITY).bind((/* @__PURE__ */ new Date()).toISOString(), lure, country, ua, identities, bytes, dumps, asnOrg, reqPath).run();
   if (blob) await db.prepare(SQL_UPSERT_SKETCH).bind("identities", blob).run();
+  await recordV7(db, hit, request);
   if (Math.random() < 1 / 40) await db.prepare(SQL_PRUNE_ACTIVITY).bind().run();
 }
 __name(recordHit, "recordHit");
 
-var OBS = {"fr":{"brandSub":"Observatoire public","liveBadge":"EN LIGNE","navAria":"Sections de la page","navOverview":"Vue d’ensemble","navTraffic":"Trafic","navActors":"Acteurs","navLog":"Journal","navMethod":"Méthodologie","heroEyebrow":"Observatoire public · données en continu","heroTitle":"Observatoire PhantomLeak","heroSummary":"PhantomLeak est une expérience publique et permanente menée sur un leurre fintech 100 % synthétique, qui sert 600 millions d’identités fictives déterministes afin de mesurer la reconnaissance automatisée du web et de priver les marchés de données volées de toute valeur. Aucune donnée personnelle réelle n’est utilisée et aucune adresse IP n’est conservée : seuls des agrégats anonymes (pays, opérateur réseau public, famille de client, chemin demandé) sont publiés.","shareTitle":"Citer ou partager cette page","chartEyebrow":"Trafic","chartTitle":"Trafic dans le temps","chartNote":"Requêtes piégées et dumps servis. Heures et jours en UTC. Série quotidienne issue des compteurs cumulés exacts ; série horaire issue du journal récent.","range24":"24 h","range14":"14 jours","rangeLabel":"Période du graphique","legendReq":"Requêtes piégées","legendDumps":"Dumps / exports servis","tipReq":"requêtes","tipDumps":"dumps","tipIds":"identités","chartEmpty":"Aucune activité sur cette période","chartAria":"Histogramme des requêtes piégées et des dumps servis","chartTrunc":"Le journal récent est plein : la série horaire peut sous-estimer les heures les plus anciennes.","pathsEyebrow":"Chemins","pathsTitle":"Chemins les plus visés","pathsNote":"Chemins exacts demandés (sans paramètres d’URL) sur les {n} derniers événements journalisés.","thRank":"Rang","thPath":"Chemin","thCategory":"Catégorie","thHits":"Requêtes","thShare":"Part","pathsEmpty":"Aucun chemin enregistré pour l’instant.","profilesEyebrow":"Acteurs","profilesTitle":"Profils des bots et scanners","profilesNote":"Chaque requête est classée d’après le chemin, le type de piège touché et la famille de client.","countriesTitle":"Top pays","operatorsTitle":"Top opérateurs réseau (ASN)","luresTitle":"Pièges touchés","uaTitle":"Familles de clients","perfEyebrow":"Rendement","perfTitle":"Rendement du piège et rotation","kpiConv":"Taux de capture","kpiConvZero":"0 dump servi sur {requests} requêtes : seules des sondes de reconnaissance ont visité le site, aucun scanner n’a encore téléchargé de fausse base ni interrogé l’API de données.","kpiConvSub":"sonde → dump / API : {dumps} dumps sur {requests} requêtes","kpiRate":"Rythme d’activité","kpiRateSub":"requêtes par heure sur 24 h · pic : {peak}","kpiRateNoPeak":"requêtes par heure sur 24 h · aucun pic","kpiVol":"Volume servi","kpiVolSub":"faux contenus servis aux robots","kpiRot":"Rotation active","kpiRotSub":"prochaine : {next} le {when} · 80 % hebdo / 20 % mensuel","ledgerTitle":"Registre des rotations hebdomadaires","ledgerNote":"Une ligne par semaine ISO observée. Chaque lundi à 00:00 UTC, 80 % des identités changent.","thWeek":"Semaine","thReq":"Requêtes","thDumps":"Dumps","thIds":"Fausses identités","thStatus":"Statut","statusActive":"Active","statusArchived":"Archivée","windowNote":"Classements calculés sur les {n} derniers événements journalisés (fenêtre glissante, {limit} au maximum).","logEyebrow":"Journal","logTitle":"Journal en direct","inspectTitleObs":"Inspecteur de fausse identité","methEyebrow":"Méthodologie","methTitle":"Méthodologie et presse","methIntro":"Tout ce qui est affiché ici est calculé à partir d’agrégats anonymes. Les chiffres sont reproductibles via l’API publique ci-dessous ; pour toute citation, merci d’indiquer la date de consultation (UTC).","methPoints":["Aucune adresse IP n’est stockée ni affichée : seulement le pays, l’organisation de l’opérateur réseau public (ASN), la famille de User-Agent et le chemin demandé sans paramètres.","Un événement est une requête vers un piège. Le site vitrine, les pages légitimes et l’inspecteur ne sont pas comptés.","Les profils de bots sont des catégories heuristiques (chemin, type de piège, famille de client), pas une attribution : un même opérateur peut héberger des usages très différents.","Toutes les identités sont fictives, calculées à la volée ; elles ne correspondent à aucune personne réelle."],"apiLink":"Données JSON publiques","footPrivacy":"Aucune adresse IP stockée. Données 100 % synthétiques. Gratuit et sans publicité."},"en":{"brandSub":"Public Observatory","liveBadge":"LIVE","navAria":"Page sections","navOverview":"Overview","navTraffic":"Traffic","navActors":"Actors","navLog":"Live Log","navMethod":"Methodology","heroEyebrow":"Public observatory · continuous data","heroTitle":"PhantomLeak Observatory","heroSummary":"PhantomLeak is a permanent public experiment run on a 100% synthetic fintech decoy that serves 600 million deterministic fictitious identities, in order to measure automated web reconnaissance and strip stolen-data markets of any value. No real personal data is used and no IP address is retained: only anonymous aggregates (country, public network operator, client family, requested path) are published.","shareTitle":"Cite or share this page","chartEyebrow":"Traffic","chartTitle":"Activity Over Time","chartNote":"Trapped requests and dumps served. Hours and days are in UTC. The daily series comes from exact cumulative counters; the hourly series comes from the recent log.","range24":"24 h","range14":"14 days","rangeLabel":"Chart range","legendReq":"Trapped requests","legendDumps":"Dumps / exports served","tipReq":"requests","tipDumps":"dumps","tipIds":"identities","chartEmpty":"No activity in this period","chartAria":"Bar chart of trapped requests and dumps served","chartTrunc":"The recent log is full: the hourly series may under-count the oldest hours.","pathsEyebrow":"Paths","pathsTitle":"Most Probed Paths","pathsNote":"Exact requested paths (URL parameters removed) over the last {n} logged events.","thRank":"Rank","thPath":"Path","thCategory":"Category","thHits":"Requests","thShare":"Share","pathsEmpty":"No path recorded yet.","profilesEyebrow":"Actors","profilesTitle":"Bot & Scanner Profiles","profilesNote":"Each request is classified from its path, the trap it hit and the client family.","countriesTitle":"Top countries","operatorsTitle":"Top network operators (ASN)","luresTitle":"Traps hit","uaTitle":"Client families","perfEyebrow":"Performance","perfTitle":"Trap Metrics & Rotation Ledger","kpiConv":"Capture rate","kpiConvZero":"0 dumps served out of {requests} requests: only reconnaissance probes have visited so far; no scanner has yet downloaded a fake database or queried the data API.","kpiConvSub":"probe → dump / API: {dumps} dumps out of {requests} requests","kpiRate":"Activity rhythm","kpiRateSub":"requests per hour over 24 h · peak: {peak}","kpiRateNoPeak":"requests per hour over 24 h · no peak yet","kpiVol":"Volume served","kpiVolSub":"fake content served to bots","kpiRot":"Active rotation","kpiRotSub":"next: {next} on {when} · 80% weekly / 20% monthly","ledgerTitle":"Weekly Rotation Ledger","ledgerNote":"One row per observed ISO week. Every Monday at 00:00 UTC, 80% of identities change.","thWeek":"Week","thReq":"Requests","thDumps":"Dumps","thIds":"Fake Identities","thStatus":"Status","statusActive":"Active","statusArchived":"Archived","windowNote":"Rankings are computed over the last {n} logged events (rolling window, {limit} at most).","logEyebrow":"Live Log","logTitle":"Live Activity Log","inspectTitleObs":"Fake Identity Inspector","methEyebrow":"Methodology","methTitle":"Methodology & Press","methIntro":"Everything shown here is computed from anonymous aggregates. Figures are reproducible through the public API below; when citing, please state the date of access (UTC).","methPoints":["No IP address is stored or displayed: only the country, the public network operator organisation (ASN), the User-Agent family and the requested path without parameters.","An event is a request to a trap. The decoy storefront, legitimate pages and the inspector are not counted.","Bot profiles are heuristic categories (path, trap type, client family), not attribution: one operator can host very different uses.","Every identity is fictitious and computed on the fly; none corresponds to a real person."],"apiLink":"Public JSON data","footPrivacy":"No IP address stored. 100% synthetic data. Free and ad-free."}};
+var OBS = {"fr":{"brandSub":"Observatoire public","liveBadge":"EN LIGNE","navAria":"Sections de la page","navOverview":"Vue d’ensemble","navTraffic":"Trafic","navActors":"Acteurs","navLog":"Journal","navMethod":"Méthodologie","heroEyebrow":"Observatoire public · données en continu","heroTitle":"Observatoire PhantomLeak","heroSummary":"PhantomLeak est une expérience publique et permanente menée sur un leurre fintech 100 % synthétique, qui sert 600 millions d’identités fictives déterministes afin de mesurer la reconnaissance automatisée du web et de priver les marchés de données volées de toute valeur. Aucune donnée personnelle réelle n’est utilisée et aucune adresse IP n’est conservée : seuls des agrégats anonymes (pays, opérateur réseau public, famille de client, chemin demandé) sont publiés.","shareTitle":"Citer ou partager cette page","chartEyebrow":"Trafic","chartTitle":"Trafic dans le temps","chartNote":"Requêtes piégées et dumps servis. Heures et jours en UTC. Série quotidienne issue des compteurs cumulés exacts ; série horaire issue du journal récent.","range24":"24 h","range14":"14 jours","rangeLabel":"Période du graphique","legendReq":"Requêtes piégées","legendDumps":"Dumps / exports servis","tipReq":"requêtes","tipDumps":"dumps","tipIds":"identités","chartEmpty":"Aucune activité sur cette période","chartAria":"Histogramme des requêtes piégées et des dumps servis","chartTrunc":"Le journal récent est plein : la série horaire peut sous-estimer les heures les plus anciennes.","pathsEyebrow":"Chemins","pathsTitle":"Chemins les plus visés","pathsNote":"Chemins exacts demandés (sans paramètres d’URL) sur les {n} derniers événements journalisés.","thRank":"Rang","thPath":"Chemin","thCategory":"Catégorie","thHits":"Requêtes","thShare":"Part","pathsEmpty":"Aucun chemin enregistré pour l’instant.","profilesEyebrow":"Acteurs","profilesTitle":"Profils des bots et scanners","profilesNote":"Chaque requête est classée d’après le chemin, le type de piège touché et la famille de client.","countriesTitle":"Top pays","operatorsTitle":"Top opérateurs réseau (ASN)","luresTitle":"Pièges touchés","uaTitle":"Familles de clients","perfEyebrow":"Rendement","perfTitle":"Rendement du piège et rotation","kpiConv":"Taux de capture","kpiConvZero":"0 dump servi sur {requests} requêtes : seules des sondes de reconnaissance ont visité le site, aucun scanner n’a encore téléchargé de fausse base ni interrogé l’API de données.","kpiConvSub":"sonde → dump / API : {dumps} dumps sur {requests} requêtes","kpiRate":"Rythme d’activité","kpiRateSub":"requêtes par heure sur 24 h · pic : {peak}","kpiRateNoPeak":"requêtes par heure sur 24 h · aucun pic","kpiVol":"Volume servi","kpiVolSub":"faux contenus servis aux robots","kpiWaste":"Temps de robot perdu","kpiWasteSub":"durée cumulée pendant laquelle des robots ont attendu des fichiers servis au goutte-à-goutte","kpiPremium":"Téléchargements premium","kpiPremiumSub":"listes combo, fullz, cartes et portefeuilles, tous invalides par construction","kpiBatches":"Lots traçables","kpiBatchesSub":"un lot par téléchargement, retrouvable si une fausse donnée réapparaît ailleurs","kpiRot":"Rotation active","kpiRotSub":"prochaine : {next} le {when} · 80 % hebdo / 20 % mensuel","ledgerTitle":"Registre des rotations hebdomadaires","ledgerNote":"Une ligne par semaine ISO observée. Chaque lundi à 00:00 UTC, 80 % des identités changent.","thWeek":"Semaine","thReq":"Requêtes","thDumps":"Dumps","thIds":"Fausses identités","thStatus":"Statut","statusActive":"Active","statusArchived":"Archivée","windowNote":"Classements calculés sur les {n} derniers événements journalisés (fenêtre glissante, {limit} au maximum).","logEyebrow":"Journal","logTitle":"Journal en direct","inspectTitleObs":"Inspecteur de fausse identité","methEyebrow":"Méthodologie","methTitle":"Méthodologie et presse","methIntro":"Tout ce qui est affiché ici est calculé à partir d’agrégats anonymes. Les chiffres sont reproductibles via l’API publique ci-dessous ; pour toute citation, merci d’indiquer la date de consultation (UTC).","methPoints":["Aucune adresse IP n’est stockée ni affichée : seulement le pays, l’organisation de l’opérateur réseau public (ASN), la famille de User-Agent et le chemin demandé sans paramètres.","Un événement est une requête vers un piège. Le site vitrine, les pages légitimes et l’inspecteur ne sont pas comptés.","Les profils de bots sont des catégories heuristiques (chemin, type de piège, famille de client), pas une attribution : un même opérateur peut héberger des usages très différents.","Toutes les identités sont fictives, assemblées à la volée à partir de générateurs déterministes ; elles ne correspondent à aucune personne réelle. Les noms, villes, âges et e-mails sont cohérents entre eux, mais les domaines, numéros de téléphone et identifiants financiers sont réservés ou invalides.","Les formats premium (combo e-mail:mot de passe, fullz, cartes, sauvegardes de portefeuille) restent invalides par construction : les numéros de carte échouent à la vérification de Luhn, les IBAN à la somme de contrôle mod 97, les adresses Bitcoin à leur somme de contrôle et les phrases de 12 mots à leur somme de contrôle BIP-39. Aucun n’ouvre un compte ni un portefeuille.","Les gros fichiers sont servis lentement, avec des plafonds de durée. Le temps de robot perdu est la durée d’attente cumulée, enregistrée en un seul agrégat par requête.","Chaque téléchargement reçoit un lot unique (identifiant aléatoire de requête et semaine ISO, jamais l’adresse IP). Seuls l’identifiant du lot, l’horodatage, l’ASN, le chemin et le nombre de lignes sont conservés, pour retrouver l’origine d’une fausse donnée qui réapparaît ailleurs."],"apiLink":"Données JSON publiques","footPrivacy":"Aucune adresse IP stockée. Données 100 % synthétiques. Gratuit et sans publicité."},"en":{"brandSub":"Public Observatory","liveBadge":"LIVE","navAria":"Page sections","navOverview":"Overview","navTraffic":"Traffic","navActors":"Actors","navLog":"Live Log","navMethod":"Methodology","heroEyebrow":"Public observatory · continuous data","heroTitle":"PhantomLeak Observatory","heroSummary":"PhantomLeak is a permanent public experiment run on a 100% synthetic fintech decoy that serves 600 million deterministic fictitious identities, in order to measure automated web reconnaissance and strip stolen-data markets of any value. No real personal data is used and no IP address is retained: only anonymous aggregates (country, public network operator, client family, requested path) are published.","shareTitle":"Cite or share this page","chartEyebrow":"Traffic","chartTitle":"Activity Over Time","chartNote":"Trapped requests and dumps served. Hours and days are in UTC. The daily series comes from exact cumulative counters; the hourly series comes from the recent log.","range24":"24 h","range14":"14 days","rangeLabel":"Chart range","legendReq":"Trapped requests","legendDumps":"Dumps / exports served","tipReq":"requests","tipDumps":"dumps","tipIds":"identities","chartEmpty":"No activity in this period","chartAria":"Bar chart of trapped requests and dumps served","chartTrunc":"The recent log is full: the hourly series may under-count the oldest hours.","pathsEyebrow":"Paths","pathsTitle":"Most Probed Paths","pathsNote":"Exact requested paths (URL parameters removed) over the last {n} logged events.","thRank":"Rank","thPath":"Path","thCategory":"Category","thHits":"Requests","thShare":"Share","pathsEmpty":"No path recorded yet.","profilesEyebrow":"Actors","profilesTitle":"Bot & Scanner Profiles","profilesNote":"Each request is classified from its path, the trap it hit and the client family.","countriesTitle":"Top countries","operatorsTitle":"Top network operators (ASN)","luresTitle":"Traps hit","uaTitle":"Client families","perfEyebrow":"Performance","perfTitle":"Trap Metrics & Rotation Ledger","kpiConv":"Capture rate","kpiConvZero":"0 dumps served out of {requests} requests: only reconnaissance probes have visited so far; no scanner has yet downloaded a fake database or queried the data API.","kpiConvSub":"probe → dump / API: {dumps} dumps out of {requests} requests","kpiRate":"Activity rhythm","kpiRateSub":"requests per hour over 24 h · peak: {peak}","kpiRateNoPeak":"requests per hour over 24 h · no peak yet","kpiVol":"Volume served","kpiVolSub":"fake content served to bots","kpiWaste":"Bot time wasted","kpiWasteSub":"cumulative time bots spent waiting on files served drip by drip","kpiPremium":"Premium downloads","kpiPremiumSub":"combo, fullz, card and wallet lists, all invalid by construction","kpiBatches":"Traceable batches","kpiBatchesSub":"one batch per download, traceable if a fake record resurfaces elsewhere","kpiRot":"Active rotation","kpiRotSub":"next: {next} on {when} · 80% weekly / 20% monthly","ledgerTitle":"Weekly Rotation Ledger","ledgerNote":"One row per observed ISO week. Every Monday at 00:00 UTC, 80% of identities change.","thWeek":"Week","thReq":"Requests","thDumps":"Dumps","thIds":"Fake Identities","thStatus":"Status","statusActive":"Active","statusArchived":"Archived","windowNote":"Rankings are computed over the last {n} logged events (rolling window, {limit} at most).","logEyebrow":"Live Log","logTitle":"Live Activity Log","inspectTitleObs":"Fake Identity Inspector","methEyebrow":"Methodology","methTitle":"Methodology & Press","methIntro":"Everything shown here is computed from anonymous aggregates. Figures are reproducible through the public API below; when citing, please state the date of access (UTC).","methPoints":["No IP address is stored or displayed: only the country, the public network operator organisation (ASN), the User-Agent family and the requested path without parameters.","An event is a request to a trap. The decoy storefront, legitimate pages and the inspector are not counted.","Bot profiles are heuristic categories (path, trap type, client family), not attribution: one operator can host very different uses.","Every identity is fictitious, assembled on the fly from deterministic generators; none corresponds to a real person. Names, cities, ages and e-mails are coherent with each other, while domains, phone numbers and financial identifiers are reserved or invalid.","Premium formats (e-mail:password combo lists, fullz, card dumps, wallet backups) stay invalid by construction: card numbers fail the Luhn check, IBANs fail mod-97, Bitcoin addresses fail their checksum and 12-word phrases fail the BIP-39 checksum. None opens an account or a wallet.","Large files are served slowly, with duration caps. Bot time wasted is the cumulative waiting time, recorded as one aggregate per request.","Every download gets a unique batch (random request id and ISO week, never the IP address). Only the batch id, timestamp, ASN, path and row count are kept, so the origin of a fake record that resurfaces elsewhere can be found."],"apiLink":"Public JSON data","footPrivacy":"No IP address stored. 100% synthetic data. Free and ad-free."}};
 var OBS_CHART_SRC = "function obsChartSvg(points, ui) {\n  var W = 760, H = 270, L = 48, R = 14, T = 16, B = 36;\n  var n = points.length;\n  function e(s) { return String(s).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\").replace(/\"/g, \"&quot;\"); }\n  function fmt(v) { return String(Math.round(v)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ui.sep || \",\"); }\n  var max = 0, total = 0, i;\n  for (i = 0; i < n; i++) { if (points[i].requests > max) max = points[i].requests; total += points[i].requests + points[i].dumps; }\n  var step = 1;\n  while (max / step > 4) step = step * (step % 3 === 1 ? 2.5 : step % 5 === 0 ? 2 : 2);\n  var raw = max <= 4 ? 1 : Math.pow(10, Math.floor(Math.log(max / 4) / Math.LN10));\n  var m = max / 4 / raw;\n  step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * raw;\n  var top = Math.max(step * 4, 4);\n  if (max <= 4) { step = 1; top = 4; }\n  var pw = W - L - R, ph = H - T - B, slot = pw / Math.max(n, 1);\n  var out = ['<svg class=\"chart-svg\" viewBox=\"0 0 ' + W + ' ' + H + '\" role=\"img\" aria-label=\"' + e(ui.aria) + '\" preserveAspectRatio=\"xMidYMid meet\" xmlns=\"http://www.w3.org/2000/svg\">'];\n  var t;\n  for (t = 0; t <= 4; t++) {\n    var y = T + ph - (ph * t) / 4;\n    out.push('<line x1=\"' + L + '\" y1=\"' + y.toFixed(1) + '\" x2=\"' + (W - R) + '\" y2=\"' + y.toFixed(1) + '\" class=\"grid-line' + (t === 0 ? ' axis' : '') + '\"/>');\n    out.push('<text x=\"' + (L - 8) + '\" y=\"' + (y + 4).toFixed(1) + '\" text-anchor=\"end\" class=\"tick\">' + fmt((top * t) / 4) + '</text>');\n  }\n  var labelEvery = Math.max(1, Math.ceil(n / 8));\n  for (i = 0; i < n; i++) {\n    var p = points[i];\n    var x0 = L + slot * i;\n    var bw = Math.max(2, slot * 0.66);\n    var bx = x0 + (slot - bw) / 2;\n    var hReq = (p.requests / top) * ph;\n    var hDump = (p.dumps / top) * ph;\n    var tip = p.label + \" \\u00B7 \" + ui.req + \" : \" + fmt(p.requests) + \" \\u00B7 \" + ui.dumps + \" : \" + fmt(p.dumps) + \" \\u00B7 \" + ui.ids + \" : \" + fmt(p.identities);\n    out.push('<g class=\"bar\"><title>' + e(tip) + '</title><rect x=\"' + x0.toFixed(1) + '\" y=\"' + T + '\" width=\"' + slot.toFixed(1) + '\" height=\"' + ph + '\" class=\"hit\"/>');\n    if (p.requests > 0) out.push('<rect x=\"' + bx.toFixed(1) + '\" y=\"' + (T + ph - Math.max(hReq, 1.5)).toFixed(1) + '\" width=\"' + bw.toFixed(1) + '\" height=\"' + Math.max(hReq, 1.5).toFixed(1) + '\" class=\"s-req\"/>');\n    if (p.dumps > 0) out.push('<rect x=\"' + (bx + bw * 0.22).toFixed(1) + '\" y=\"' + (T + ph - Math.max(hDump, 1.5)).toFixed(1) + '\" width=\"' + (bw * 0.56).toFixed(1) + '\" height=\"' + Math.max(hDump, 1.5).toFixed(1) + '\" class=\"s-dump\"/>');\n    out.push('</g>');\n    if (i % labelEvery === 0 || i === n - 1 && labelEvery === 1) out.push('<text x=\"' + (x0 + slot / 2).toFixed(1) + '\" y=\"' + (H - 12) + '\" text-anchor=\"middle\" class=\"tick\">' + e(p.tick) + '</text>');\n  }\n  if (total === 0) out.push('<text x=\"' + (L + pw / 2) + '\" y=\"' + (T + ph / 2) + '\" text-anchor=\"middle\" class=\"empty\">' + e(ui.empty) + '</text>');\n  out.push('</svg>');\n  return out.join(\"\");\n}\n";
-var OBS_CLIENT_SRC = "function $(id) { return document.getElementById(id); }\nvar LANG = document.documentElement.lang === \"en\" ? \"en\" : \"fr\";\nfunction fillT(tpl, vars) { return String(tpl).replace(/\\{(\\w+)\\}/g, function (m, k) { return vars[k] == null ? m : vars[k]; }); }\nfunction flash(btn, text) { var old = btn.textContent; btn.textContent = text; setTimeout(function () { btn.textContent = old; }, 1600); }\nvar share = $(\"share\"), urlBox = $(\"public-url\");\nif (share && urlBox) {\n  share.addEventListener(\"click\", function () {\n    var value = urlBox.value;\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(value).then(function () { flash(share, UI.copied); }).catch(function () { urlBox.focus(); urlBox.select(); flash(share, UI.selected); });\n    } else { urlBox.focus(); urlBox.select(); flash(share, UI.selected); }\n  });\n}\ndocument.querySelectorAll(\"[data-set-lang]\").forEach(function (a) {\n  a.addEventListener(\"click\", function () { try { localStorage.setItem(\"phantomleak-lang\", a.getAttribute(\"data-set-lang\")); } catch (e) {} });\n});\nvar copy = $(\"copy-prompt\");\nif (copy) {\n  copy.addEventListener(\"click\", function () {\n    var area = document.querySelector(\"textarea.prompt:not([hidden])\");\n    if (!area) return;\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(area.value).then(function () { flash(copy, UI.promptCopied); }).catch(function () { area.focus(); area.select(); flash(copy, UI.selected); });\n    } else { area.focus(); area.select(); flash(copy, UI.selected); }\n  });\n}\nfunction rowText(parent, text) { var p = document.createElement(\"p\"); p.textContent = text; parent.appendChild(p); return p; }\nfunction renderIdentity(out, data) {\n  out.replaceChildren();\n  if (!data || data.error) { rowText(out, data && data.error ? data.error : \"Lecture impossible.\"); return; }\n  var idn = data.identity;\n  rowText(out, UI.inspectNote.replace(\"{id}\", String(idn.id)));\n  var dl = document.createElement(\"dl\");\n  var rows = [\n    [UI.fieldName, idn.full_name], [UI.fieldUser, idn.username], [UI.fieldEmail, idn.email],\n    [UI.fieldPhone, idn.phone], [UI.fieldPlace, (idn.city ? idn.city + \" \\u00B7 \" : \"\") + idn.country], [UI.fieldKyc, idn.kyc_tier],\n    [UI.fieldBalance, idn.balance_usd], [UI.fieldBtcBech, idn.btc_bech32], [UI.fieldBtcLegacy, idn.btc_legacy],\n    [UI.fieldEth, idn.eth_address], [UI.fieldIban, idn.iban], [UI.fieldCard, idn.card_last4],\n    [UI.fieldHash, idn.password_hash], [UI.fieldCreated, idn.created_at]\n  ];\n  rows.forEach(function (pair) {\n    var dt = document.createElement(\"dt\"); dt.textContent = pair[0];\n    var dd = document.createElement(\"dd\"); dd.textContent = pair[1] == null ? \"\\u2014\" : String(pair[1]);\n    dl.appendChild(dt); dl.appendChild(dd);\n  });\n  out.appendChild(dl);\n}\nvar form = $(\"inspect-form\");\nvar profileInput = form ? form.querySelector(\"input[name=profile]\") : null;\nvar inspectTicket = 0;\nfunction lookupProfile(raw) {\n  var out = $(\"inspect-out\");\n  if (!out) return;\n  var ticket = ++inspectTicket;\n  out.replaceChildren();\n  if (!/^[1-9]\\d{0,8}$/.test(raw) || Number(raw) > 600000000) { rowText(out, UI.inspectError); return; }\n  rowText(out, UI.inspectSearching);\n  fetch(\"/api/dashboard/inspect/\" + encodeURIComponent(raw) + \"?lang=\" + LANG, { cache: \"no-store\", headers: { \"cache-control\": \"no-store\", pragma: \"no-cache\" } })\n    .then(function (res) { return res.json(); })\n    .then(function (data) { if (ticket === inspectTicket) renderIdentity(out, data); })\n    .catch(function () { if (ticket !== inspectTicket) return; out.replaceChildren(); rowText(out, UI.inspectFail); });\n}\nif (form && profileInput) {\n  form.addEventListener(\"submit\", function (event) { event.preventDefault(); lookupProfile(String(profileInput.value || \"\").trim()); });\n}\nvar example = $(\"example-id\");\nif (example && profileInput && form) {\n  example.addEventListener(\"click\", function () { profileInput.value = \"42\"; form.requestSubmit(); });\n}\nfunction setText(id, text) { var el = $(id); if (el && text != null) el.textContent = text; }\nfunction renderBarList(ul, rows) {\n  if (!ul) return;\n  ul.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var e0 = document.createElement(\"li\"); e0.className = \"empty\"; e0.textContent = UI.empty; ul.appendChild(e0); return; }\n  var max = 1;\n  list.forEach(function (r) { if (r.count > max) max = r.count; });\n  list.forEach(function (r) {\n    var li = document.createElement(\"li\");\n    var a = document.createElement(\"span\"); a.className = \"bl-label\"; a.textContent = r.label;\n    var b = document.createElement(\"span\"); b.className = \"bl-n\"; b.textContent = r.countLabel;\n    if (r.note) { var sm = document.createElement(\"small\"); sm.textContent = r.note; b.appendChild(sm); }\n    var tr = document.createElement(\"div\"); tr.className = \"bl-track\";\n    var i = document.createElement(\"i\"); i.style.width = (r.count > 0 ? Math.max(2, Math.round(r.count / max * 100)) : 0) + \"%\";\n    tr.appendChild(i);\n    li.appendChild(a); li.appendChild(b); li.appendChild(tr);\n    ul.appendChild(li);\n  });\n}\nfunction cell(tr, text, cls) { var td = document.createElement(\"td\"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }\nfunction renderPaths(rows) {\n  var body = $(\"paths-body\");\n  if (!body) return;\n  body.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var tr0 = document.createElement(\"tr\"); var td0 = cell(tr0, UI.pathsEmpty, \"fine\"); td0.colSpan = 5; body.appendChild(tr0); return; }\n  list.forEach(function (r, idx) {\n    var tr = document.createElement(\"tr\");\n    cell(tr, String(idx + 1), \"rk\");\n    var tdp = document.createElement(\"td\"); var code = document.createElement(\"code\"); code.className = \"path\"; code.textContent = r.path; tdp.appendChild(code); tr.appendChild(tdp);\n    var tdc = document.createElement(\"td\"); var tag = document.createElement(\"span\"); tag.className = \"tag \" + String(r.category).replace(/[^a-z]/g, \"\"); tag.textContent = r.categoryLabel; tdc.appendChild(tag); tr.appendChild(tdc);\n    cell(tr, r.countLabel, \"n\");\n    var tds = document.createElement(\"td\"); tds.className = \"n\";\n    var bar = document.createElement(\"span\"); bar.className = \"share-bar\"; var bi = document.createElement(\"i\"); bi.style.width = Math.min(100, Math.round(r.share)) + \"%\"; bar.appendChild(bi);\n    tds.appendChild(bar); tds.appendChild(document.createTextNode(r.shareLabel)); tr.appendChild(tds);\n    body.appendChild(tr);\n  });\n}\nfunction renderLedger(rows) {\n  var body = $(\"ledger-body\");\n  if (!body) return;\n  body.replaceChildren();\n  (rows || []).forEach(function (r) {\n    var tr = document.createElement(\"tr\");\n    var tdw = document.createElement(\"td\"); var code = document.createElement(\"code\"); code.textContent = r.week; tdw.appendChild(code); tr.appendChild(tdw);\n    cell(tr, r.requestsLabel, \"n\"); cell(tr, r.dumpsLabel, \"n\"); cell(tr, r.identitiesLabel, \"n\");\n    var tds = document.createElement(\"td\"); var tag = document.createElement(\"span\"); tag.className = \"tag\" + (r.active ? \" status-active\" : \"\"); tag.textContent = r.statusLabel; tds.appendChild(tag); tr.appendChild(tds);\n    body.appendChild(tr);\n  });\n}\nfunction renderFeed(ol, rows) {\n  if (!ol) return;\n  ol.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var li0 = document.createElement(\"li\"); li0.textContent = UI.feedEmpty; ol.appendChild(li0); return; }\n  list.forEach(function (r) {\n    var li = document.createElement(\"li\");\n    var time = document.createElement(\"span\"); time.className = \"feed-time\"; time.textContent = r.timeLabel;\n    var what = document.createElement(\"span\"); what.className = \"feed-what\"; what.textContent = r.lureLabel;\n    if (r.path) { var code = document.createElement(\"code\"); code.className = \"feed-path\"; code.textContent = r.path; what.appendChild(code); }\n    if (r.identities) what.appendChild(document.createTextNode(\" \\u00B7 \" + r.identitiesLabel + \" \" + UI.profilesWord));\n    var who = document.createElement(\"span\"); who.className = \"feed-who\"; who.textContent = r.countryLabel + \" \\u00B7 \" + r.ua;\n    if (r.asn_org) { var op = document.createElement(\"span\"); op.className = \"feed-op\"; op.textContent = r.asn_org; who.appendChild(op); }\n    li.appendChild(time); li.appendChild(what); li.appendChild(who);\n    ol.appendChild(li);\n  });\n}\nvar chartUi = { aria: UI.chartAria, req: UI.tipReq, dumps: UI.tipDumps, ids: UI.tipIds, empty: UI.chartEmpty, sep: LANG === \"en\" ? \",\" : \"\\u202F\" };\nfunction renderCharts(ts) {\n  if (!ts) return;\n  var h = $(\"chart-hourly\"), d = $(\"chart-daily\");\n  if (h) h.innerHTML = obsChartSvg(ts.hourly24h || [], chartUi);\n  if (d) d.innerHTML = obsChartSvg(ts.daily14d || [], chartUi);\n  var tr = $(\"chart-trunc\");\n  if (tr) tr.hidden = !ts.hourlyTruncated;\n}\ndocument.querySelectorAll(\"button[data-range]\").forEach(function (btn) {\n  btn.addEventListener(\"click\", function () {\n    var range = btn.getAttribute(\"data-range\");\n    document.querySelectorAll(\"button[data-range]\").forEach(function (b) { b.setAttribute(\"aria-pressed\", b === btn ? \"true\" : \"false\"); });\n    var h = $(\"chart-hourly\"), d = $(\"chart-daily\");\n    if (h) h.hidden = range !== \"hourly\";\n    if (d) d.hidden = range !== \"daily\";\n  });\n});\nfunction renderPerf(d) {\n  var p = d.performance;\n  if (!p) return;\n  setText(\"perf-conv\", p.conversionLabel);\n  setText(\"perf-conv-sub\", d.dumps > 0 ? fillT(UI.kpiConvSub, { dumps: d.dumpsLabel, requests: d.requestsLabel }) : fillT(UI.kpiConvZero, { requests: d.requestsLabel }));\n  setText(\"perf-rate\", p.avgLabel);\n  setText(\"perf-rate-sub\", p.peakHour24h && p.peakHour24h.hour ? fillT(UI.kpiRateSub, { peak: p.peakHour24h.label + \" (\" + p.peakHour24h.requests + \")\" }) : UI.kpiRateNoPeak);\n  setText(\"perf-vol\", d.bytesLabel);\n  setText(\"perf-rot\", p.rotationWeek);\n  setText(\"perf-rot-sub\", fillT(UI.kpiRotSub, { next: p.nextWeek, when: p.nextRolloverLabel }));\n}\nvar keepPreview = document.body.dataset.previewLooted === \"1\";\nfunction applyQuota(q) {\n  if (!q) return;\n  var box = $(\"quota\");\n  if (box && q.resetsAtUtc) box.setAttribute(\"data-resets\", q.resetsAtUtc);\n  setText(\"quota-label\", q.label);\n  setText(\"quota-pct\", q.percentLabel);\n  var pct = Number(q.percentUsed) || 0;\n  var shown = (Number(q.dailyHits) > 0) ? Math.max(0.8, Math.min(100, pct)) : 0;\n  var fillEl = $(\"quota-fill\");\n  if (fillEl) fillEl.style.width = shown + \"%\";\n  var track = $(\"quota-track\");\n  if (track) track.setAttribute(\"aria-valuenow\", String(Math.round(Math.min(100, pct))));\n  var show = keepPreview || !!q.reached;\n  var banner = $(\"looted\");\n  if (banner) banner.hidden = !show;\n  if (box) box.classList.toggle(\"is-looted\", show);\n  setText(\"looted-hits\", q.dailyHitsLabel);\n  setText(\"looted-ids\", q.dailyIdentitiesLabel);\n  setText(\"looted-dumps\", q.dailyDumpsLabel);\n}\nfunction apply(data) {\n  setText(\"stat-requests\", data.requestsLabel);\n  setText(\"stat-dumps\", data.dumpsLabel);\n  setText(\"stat-identities\", data.identitiesLabel);\n  setText(\"stat-bytes\", data.bytesLabel);\n  setText(\"stat-unique\", data.uniqueLabel);\n  setText(\"stat-reservoir\", data.reservoirLabel);\n  renderCharts(data.timeseries);\n  renderPaths(data.top_paths);\n  renderLedger(data.weekly_ledger);\n  renderPerf(data);\n  renderBarList($(\"profiles\"), (data.bot_profiles || []).map(function (p) { return { label: p.label, count: p.count, countLabel: p.countLabel, note: p.shareLabel }; }));\n  renderBarList($(\"countries\"), data.countries);\n  renderBarList($(\"operators\"), data.top_operators);\n  renderBarList($(\"lures\"), data.lures);\n  renderBarList($(\"uas\"), data.userAgents);\n  renderFeed($(\"activity\"), data.activity);\n  if (data.analytics_window) {\n    setText(\"paths-note\", fillT(UI.pathsNote, { n: data.analytics_window.sampleSizeLabel }));\n    setText(\"window-note\", fillT(UI.windowNote, { n: data.analytics_window.sampleSizeLabel, limit: String(data.analytics_window.limit) }));\n  }\n  setText(\"rotation-badge\", data.rotationBadge);\n  applyQuota(data.quota);\n}\nfunction tickCountdown() {\n  var box = $(\"quota\"), el = $(\"quota-countdown\");\n  if (!box || !el) return;\n  var end = Date.parse(box.getAttribute(\"data-resets\") || \"\");\n  if (!end) return;\n  var total = Math.floor(Math.max(0, end - Date.now()) / 1000);\n  el.textContent = Math.floor(total / 3600) + \" h \" + String(Math.floor((total % 3600) / 60)).padStart(2, \"0\") + \" min \" + String(total % 60).padStart(2, \"0\") + \" s\";\n}\nfunction refresh() {\n  if (document.hidden) return;\n  fetch(\"/api/dashboard/stats?lang=\" + LANG, { cache: \"no-store\" }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) { if (data) apply(data); }).catch(function () {});\n}\nvar sim = $(\"simulate\");\nif (sim) {\n  sim.addEventListener(\"submit\", function (event) {\n    event.preventDefault();\n    var headers = {};\n    var key = new URLSearchParams(location.search).get(\"key\");\n    if (key) headers[\"x-dashboard-key\"] = key;\n    fetch(\"/api/dashboard/simulate\", { method: \"POST\", headers: headers }).then(function () { refresh(); });\n  });\n}\nrefresh();\ntickCountdown();\nsetInterval(tickCountdown, 1000);\nsetInterval(refresh, document.body.dataset.live === \"1\" ? 10000 : 20000);\n";
+var OBS_CLIENT_SRC = "function $(id) { return document.getElementById(id); }\nvar LANG = document.documentElement.lang === \"en\" ? \"en\" : \"fr\";\nfunction fillT(tpl, vars) { return String(tpl).replace(/\\{(\\w+)\\}/g, function (m, k) { return vars[k] == null ? m : vars[k]; }); }\nfunction flash(btn, text) { var old = btn.textContent; btn.textContent = text; setTimeout(function () { btn.textContent = old; }, 1600); }\nvar share = $(\"share\"), urlBox = $(\"public-url\");\nif (share && urlBox) {\n  share.addEventListener(\"click\", function () {\n    var value = urlBox.value;\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(value).then(function () { flash(share, UI.copied); }).catch(function () { urlBox.focus(); urlBox.select(); flash(share, UI.selected); });\n    } else { urlBox.focus(); urlBox.select(); flash(share, UI.selected); }\n  });\n}\ndocument.querySelectorAll(\"[data-set-lang]\").forEach(function (a) {\n  a.addEventListener(\"click\", function () { try { localStorage.setItem(\"phantomleak-lang\", a.getAttribute(\"data-set-lang\")); } catch (e) {} });\n});\nvar copy = $(\"copy-prompt\");\nif (copy) {\n  copy.addEventListener(\"click\", function () {\n    var area = document.querySelector(\"textarea.prompt:not([hidden])\");\n    if (!area) return;\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(area.value).then(function () { flash(copy, UI.promptCopied); }).catch(function () { area.focus(); area.select(); flash(copy, UI.selected); });\n    } else { area.focus(); area.select(); flash(copy, UI.selected); }\n  });\n}\nfunction rowText(parent, text) { var p = document.createElement(\"p\"); p.textContent = text; parent.appendChild(p); return p; }\nfunction renderIdentity(out, data) {\n  out.replaceChildren();\n  if (!data || data.error) { rowText(out, data && data.error ? data.error : \"Lecture impossible.\"); return; }\n  var idn = data.identity;\n  rowText(out, UI.inspectNote.replace(\"{id}\", String(idn.id)));\n  var dl = document.createElement(\"dl\");\n  var rows = [\n    [UI.fieldName, idn.full_name], [UI.fieldUser, idn.username], [UI.fieldEmail, idn.email],\n    [UI.fieldPhone, idn.phone], [UI.fieldPlace, (idn.city ? idn.city + \" \\u00B7 \" : \"\") + idn.country], [UI.fieldKyc, idn.kyc_tier],\n    [UI.fieldBalance, idn.balance_usd], [UI.fieldBtcBech, idn.btc_bech32], [UI.fieldBtcLegacy, idn.btc_legacy],\n    [UI.fieldEth, idn.eth_address], [UI.fieldIban, idn.iban], [UI.fieldCard, idn.card_last4],\n    [UI.fieldHash, idn.password_hash], [UI.fieldCreated, idn.created_at]\n  ];\n  rows.forEach(function (pair) {\n    var dt = document.createElement(\"dt\"); dt.textContent = pair[0];\n    var dd = document.createElement(\"dd\"); dd.textContent = pair[1] == null ? \"\\u2014\" : String(pair[1]);\n    dl.appendChild(dt); dl.appendChild(dd);\n  });\n  out.appendChild(dl);\n}\nvar form = $(\"inspect-form\");\nvar profileInput = form ? form.querySelector(\"input[name=profile]\") : null;\nvar inspectTicket = 0;\nfunction lookupProfile(raw) {\n  var out = $(\"inspect-out\");\n  if (!out) return;\n  var ticket = ++inspectTicket;\n  out.replaceChildren();\n  if (!/^[1-9]\\d{0,8}$/.test(raw) || Number(raw) > 600000000) { rowText(out, UI.inspectError); return; }\n  rowText(out, UI.inspectSearching);\n  fetch(\"/api/dashboard/inspect/\" + encodeURIComponent(raw) + \"?lang=\" + LANG, { cache: \"no-store\", headers: { \"cache-control\": \"no-store\", pragma: \"no-cache\" } })\n    .then(function (res) { return res.json(); })\n    .then(function (data) { if (ticket === inspectTicket) renderIdentity(out, data); })\n    .catch(function () { if (ticket !== inspectTicket) return; out.replaceChildren(); rowText(out, UI.inspectFail); });\n}\nif (form && profileInput) {\n  form.addEventListener(\"submit\", function (event) { event.preventDefault(); lookupProfile(String(profileInput.value || \"\").trim()); });\n}\nvar example = $(\"example-id\");\nif (example && profileInput && form) {\n  example.addEventListener(\"click\", function () { profileInput.value = \"42\"; form.requestSubmit(); });\n}\nfunction setText(id, text) { var el = $(id); if (el && text != null) el.textContent = text; }\nfunction renderBarList(ul, rows) {\n  if (!ul) return;\n  ul.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var e0 = document.createElement(\"li\"); e0.className = \"empty\"; e0.textContent = UI.empty; ul.appendChild(e0); return; }\n  var max = 1;\n  list.forEach(function (r) { if (r.count > max) max = r.count; });\n  list.forEach(function (r) {\n    var li = document.createElement(\"li\");\n    var a = document.createElement(\"span\"); a.className = \"bl-label\"; a.textContent = r.label;\n    var b = document.createElement(\"span\"); b.className = \"bl-n\"; b.textContent = r.countLabel;\n    if (r.note) { var sm = document.createElement(\"small\"); sm.textContent = r.note; b.appendChild(sm); }\n    var tr = document.createElement(\"div\"); tr.className = \"bl-track\";\n    var i = document.createElement(\"i\"); i.style.width = (r.count > 0 ? Math.max(2, Math.round(r.count / max * 100)) : 0) + \"%\";\n    tr.appendChild(i);\n    li.appendChild(a); li.appendChild(b); li.appendChild(tr);\n    ul.appendChild(li);\n  });\n}\nfunction cell(tr, text, cls) { var td = document.createElement(\"td\"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; }\nfunction renderPaths(rows) {\n  var body = $(\"paths-body\");\n  if (!body) return;\n  body.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var tr0 = document.createElement(\"tr\"); var td0 = cell(tr0, UI.pathsEmpty, \"fine\"); td0.colSpan = 5; body.appendChild(tr0); return; }\n  list.forEach(function (r, idx) {\n    var tr = document.createElement(\"tr\");\n    cell(tr, String(idx + 1), \"rk\");\n    var tdp = document.createElement(\"td\"); var code = document.createElement(\"code\"); code.className = \"path\"; code.textContent = r.path; tdp.appendChild(code); tr.appendChild(tdp);\n    var tdc = document.createElement(\"td\"); var tag = document.createElement(\"span\"); tag.className = \"tag \" + String(r.category).replace(/[^a-z]/g, \"\"); tag.textContent = r.categoryLabel; tdc.appendChild(tag); tr.appendChild(tdc);\n    cell(tr, r.countLabel, \"n\");\n    var tds = document.createElement(\"td\"); tds.className = \"n\";\n    var bar = document.createElement(\"span\"); bar.className = \"share-bar\"; var bi = document.createElement(\"i\"); bi.style.width = Math.min(100, Math.round(r.share)) + \"%\"; bar.appendChild(bi);\n    tds.appendChild(bar); tds.appendChild(document.createTextNode(r.shareLabel)); tr.appendChild(tds);\n    body.appendChild(tr);\n  });\n}\nfunction renderLedger(rows) {\n  var body = $(\"ledger-body\");\n  if (!body) return;\n  body.replaceChildren();\n  (rows || []).forEach(function (r) {\n    var tr = document.createElement(\"tr\");\n    var tdw = document.createElement(\"td\"); var code = document.createElement(\"code\"); code.textContent = r.week; tdw.appendChild(code); tr.appendChild(tdw);\n    cell(tr, r.requestsLabel, \"n\"); cell(tr, r.dumpsLabel, \"n\"); cell(tr, r.identitiesLabel, \"n\");\n    var tds = document.createElement(\"td\"); var tag = document.createElement(\"span\"); tag.className = \"tag\" + (r.active ? \" status-active\" : \"\"); tag.textContent = r.statusLabel; tds.appendChild(tag); tr.appendChild(tds);\n    body.appendChild(tr);\n  });\n}\nfunction renderFeed(ol, rows) {\n  if (!ol) return;\n  ol.replaceChildren();\n  var list = rows || [];\n  if (!list.length) { var li0 = document.createElement(\"li\"); li0.textContent = UI.feedEmpty; ol.appendChild(li0); return; }\n  list.forEach(function (r) {\n    var li = document.createElement(\"li\");\n    var time = document.createElement(\"span\"); time.className = \"feed-time\"; time.textContent = r.timeLabel;\n    var what = document.createElement(\"span\"); what.className = \"feed-what\"; what.textContent = r.lureLabel;\n    if (r.path) { var code = document.createElement(\"code\"); code.className = \"feed-path\"; code.textContent = r.path; what.appendChild(code); }\n    if (r.identities) what.appendChild(document.createTextNode(\" \\u00B7 \" + r.identitiesLabel + \" \" + UI.profilesWord));\n    var who = document.createElement(\"span\"); who.className = \"feed-who\"; who.textContent = r.countryLabel + \" \\u00B7 \" + r.ua;\n    if (r.asn_org) { var op = document.createElement(\"span\"); op.className = \"feed-op\"; op.textContent = r.asn_org; who.appendChild(op); }\n    li.appendChild(time); li.appendChild(what); li.appendChild(who);\n    ol.appendChild(li);\n  });\n}\nvar chartUi = { aria: UI.chartAria, req: UI.tipReq, dumps: UI.tipDumps, ids: UI.tipIds, empty: UI.chartEmpty, sep: LANG === \"en\" ? \",\" : \"\\u202F\" };\nfunction renderCharts(ts) {\n  if (!ts) return;\n  var h = $(\"chart-hourly\"), d = $(\"chart-daily\");\n  if (h) h.innerHTML = obsChartSvg(ts.hourly24h || [], chartUi);\n  if (d) d.innerHTML = obsChartSvg(ts.daily14d || [], chartUi);\n  var tr = $(\"chart-trunc\");\n  if (tr) tr.hidden = !ts.hourlyTruncated;\n}\ndocument.querySelectorAll(\"button[data-range]\").forEach(function (btn) {\n  btn.addEventListener(\"click\", function () {\n    var range = btn.getAttribute(\"data-range\");\n    document.querySelectorAll(\"button[data-range]\").forEach(function (b) { b.setAttribute(\"aria-pressed\", b === btn ? \"true\" : \"false\"); });\n    var h = $(\"chart-hourly\"), d = $(\"chart-daily\");\n    if (h) h.hidden = range !== \"hourly\";\n    if (d) d.hidden = range !== \"daily\";\n  });\n});\nfunction renderPerf(d) {\n  var p = d.performance;\n  if (!p) return;\n  setText(\"perf-conv\", p.conversionLabel);\n  setText(\"perf-conv-sub\", d.dumps > 0 ? fillT(UI.kpiConvSub, { dumps: d.dumpsLabel, requests: d.requestsLabel }) : fillT(UI.kpiConvZero, { requests: d.requestsLabel }));\n  setText(\"perf-rate\", p.avgLabel);\n  setText(\"perf-rate-sub\", p.peakHour24h && p.peakHour24h.hour ? fillT(UI.kpiRateSub, { peak: p.peakHour24h.label + \" (\" + p.peakHour24h.requests + \")\" }) : UI.kpiRateNoPeak);\n  setText(\"perf-vol\", d.bytesLabel);\n  setText(\"perf-rot\", p.rotationWeek);\n  setText(\"perf-rot-sub\", fillT(UI.kpiRotSub, { next: p.nextWeek, when: p.nextRolloverLabel }));\n}\nvar keepPreview = document.body.dataset.previewLooted === \"1\";\nfunction applyQuota(q) {\n  if (!q) return;\n  var box = $(\"quota\");\n  if (box && q.resetsAtUtc) box.setAttribute(\"data-resets\", q.resetsAtUtc);\n  setText(\"quota-label\", q.label);\n  setText(\"quota-pct\", q.percentLabel);\n  var pct = Number(q.percentUsed) || 0;\n  var shown = (Number(q.dailyHits) > 0) ? Math.max(0.8, Math.min(100, pct)) : 0;\n  var fillEl = $(\"quota-fill\");\n  if (fillEl) fillEl.style.width = shown + \"%\";\n  var track = $(\"quota-track\");\n  if (track) track.setAttribute(\"aria-valuenow\", String(Math.round(Math.min(100, pct))));\n  var show = keepPreview || !!q.reached;\n  var banner = $(\"looted\");\n  if (banner) banner.hidden = !show;\n  if (box) box.classList.toggle(\"is-looted\", show);\n  setText(\"looted-hits\", q.dailyHitsLabel);\n  setText(\"looted-ids\", q.dailyIdentitiesLabel);\n  setText(\"looted-dumps\", q.dailyDumpsLabel);\n}\nfunction apply(data) {\n  setText(\"stat-requests\", data.requestsLabel);\n  setText(\"stat-dumps\", data.dumpsLabel);\n  setText(\"stat-identities\", data.identitiesLabel);\n  setText(\"stat-bytes\", data.bytesLabel);\n  setText(\"stat-wasted\", data.wastedLabel);\n  setText(\"stat-premium\", data.premiumLabel);\n  setText(\"stat-batches\", data.batchesLabel);\n  setText(\"stat-unique\", data.uniqueLabel);\n  setText(\"stat-reservoir\", data.reservoirLabel);\n  renderCharts(data.timeseries);\n  renderPaths(data.top_paths);\n  renderLedger(data.weekly_ledger);\n  renderPerf(data);\n  renderBarList($(\"profiles\"), (data.bot_profiles || []).map(function (p) { return { label: p.label, count: p.count, countLabel: p.countLabel, note: p.shareLabel }; }));\n  renderBarList($(\"countries\"), data.countries);\n  renderBarList($(\"operators\"), data.top_operators);\n  renderBarList($(\"lures\"), data.lures);\n  renderBarList($(\"uas\"), data.userAgents);\n  renderFeed($(\"activity\"), data.activity);\n  if (data.analytics_window) {\n    setText(\"paths-note\", fillT(UI.pathsNote, { n: data.analytics_window.sampleSizeLabel }));\n    setText(\"window-note\", fillT(UI.windowNote, { n: data.analytics_window.sampleSizeLabel, limit: String(data.analytics_window.limit) }));\n  }\n  setText(\"rotation-badge\", data.rotationBadge);\n  applyQuota(data.quota);\n}\nfunction tickCountdown() {\n  var box = $(\"quota\"), el = $(\"quota-countdown\");\n  if (!box || !el) return;\n  var end = Date.parse(box.getAttribute(\"data-resets\") || \"\");\n  if (!end) return;\n  var total = Math.floor(Math.max(0, end - Date.now()) / 1000);\n  el.textContent = Math.floor(total / 3600) + \" h \" + String(Math.floor((total % 3600) / 60)).padStart(2, \"0\") + \" min \" + String(total % 60).padStart(2, \"0\") + \" s\";\n}\nfunction refresh() {\n  if (document.hidden) return;\n  fetch(\"/api/dashboard/stats?lang=\" + LANG, { cache: \"no-store\" }).then(function (res) { return res.ok ? res.json() : null; }).then(function (data) { if (data) apply(data); }).catch(function () {});\n}\nvar sim = $(\"simulate\");\nif (sim) {\n  sim.addEventListener(\"submit\", function (event) {\n    event.preventDefault();\n    var headers = {};\n    var key = new URLSearchParams(location.search).get(\"key\");\n    if (key) headers[\"x-dashboard-key\"] = key;\n    fetch(\"/api/dashboard/simulate\", { method: \"POST\", headers: headers }).then(function () { refresh(); });\n  });\n}\nrefresh();\ntickCountdown();\nsetInterval(tickCountdown, 1000);\nsetInterval(refresh, document.body.dataset.live === \"1\" ? 10000 : 20000);\n";
 function obsChartSvg(points, ui) {
   var W = 760, H = 270, L = 48, R = 14, T = 16, B = 36;
   var n = points.length;
@@ -2463,11 +2618,11 @@ var SCANNER_UA = /censys|shodan|leakix|palo alto|binaryedge|onyphe|netcraft|nucl
 var CRAWLER_UA = /urlscan|gptbot|openai bot|claudebot|bytespider|googlebot|bingbot|yandexbot|baiduspider|petalbot|duckduckbot|applebot|meta crawler|twitterbot|semrushbot|ahrefsbot|mj12bot|dotbot|dataforseobot/i;
 var CLIENT_UA = /python|httpx|aiohttp|go-http-client|curl|wget|libwww|okhttp|scrapy|node http client|java|apache-httpclient|headlesschrome|playwright|puppeteer|phantomjs/i;
 var PHISH_PATH = /(?:^|\/)(?:tg|telegram|bot|sendmail|send|sendto|mail|mailer|notify|webhook|process|ajax|post|submit|gate)\.(?:php|js)$|^(?:\/(?:js|static|assets|assets\/js|public|scripts|telegram|tg))?\/(?:action|handler|api|app|main|script|settings|token|config|result|results|index)\.(?:php|js)$/i;
-var DATA_PATH = /^\/(?:backups?|dumps?|exports?|sql|api|graphql|openapi\.json|swagger\.json|export|v[12])(?:\/|$|\.)|^(?:\/(?:users|clients|customers|dump|backup|data)\.json)$|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
-var SECRET_PATH = /^\/(?:\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|\.ds_store|\.vscode|\.docker|config\.(?:json|ya?ml|php|ini|bak)|debug|wp-(?:login|admin|config|content|includes)|xmlrpc|phpmyadmin|pma|admin|login|actuator|server-status|server-info|cgi-bin|vendor|docker-compose|id_rsa|web\.config)/i;
-var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "api_export", "openapi_spec", "backups_index", "graphql"]);
-var SECRET_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head", "wp_login", "phpmyadmin", "admin", "login"]);
-var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "backups_index", "export_csv"]);
+var DATA_PATH = /^\/(?:backups?|api|graphql|openapi\.json|swagger\.json|exports?|dumps?|sql|v1\/users|v2\/users)(?:\/|$|\.)|\/(?:users|clients|customers|dump|backup|data)\.json$|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i;
+var SECRET_PATH = /^\/(?:phpinfo|info\.php|adminer|\.npmrc|wp-json|\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|\.ds_store|\.vscode|\.docker|config\.(?:json|ya?ml|php|ini|bak)|debug|wp-(?:login|admin|config|content|includes)|xmlrpc|phpmyadmin|pma|admin|login|actuator|server-status|server-info|cgi-bin|vendor|docker-compose|id_rsa|web\.config)/i;
+var DATA_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "export_csv", "sql_dump", "csv_dump", "jsonl_dump", "csv_export", "jsonl_export", "api_export", "combo_list", "fullz_sheet", "cards_dump", "wallet_backup", "openapi_spec", "backups_index", "graphql"]);
+var SECRET_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head", "wp_login", "phpmyadmin", "admin", "login", "wp_xmlrpc", "wp_config", "wp_users", "aws_creds", "docker_config", "npmrc", "phpinfo", "actuator_env", "actuator_health", "server_status", "ds_store", "debug_vars", "adminer"]);
+var BACKUP_LURES = /* @__PURE__ */ new Set(["sql_dump", "csv_dump", "jsonl_dump", "backups_index", "export_csv", "csv_export", "jsonl_export", "combo_list", "fullz_sheet", "cards_dump", "wallet_backup"]);
 var API_LURES = /* @__PURE__ */ new Set(["users_list", "users_detail", "wallets_list", "wallets_detail", "openapi_spec", "graphql", "api_export"]);
 var CONFIG_LURES = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head"]);
 function classifyHit(hit) {
@@ -2485,9 +2640,9 @@ function classifyHit(hit) {
 function pathCategory(path, lure) {
   const p = String(path || "").split(/[?#]/)[0];
   if (PHISH_PATH.test(p)) return "phishing";
-  if (/^\/(?:backups?|dumps?|exports?|sql)(?:\/|$)/i.test(p) || /\.(?:sql|csv|jsonl)$/i.test(p) || /^\/(?:users|clients|customers|export|dump|backup|data)\.json$/i.test(p)) return "backup";
-  if (/^\/(?:api|graphql|openapi\.json|swagger\.json|v[12])(?:\/|$)/i.test(p)) return "api";
-  if (SECRET_PATH.test(p) && !/^\/(?:wp-|phpmyadmin|pma|admin|login|xmlrpc|cgi-bin|actuator|server-)/i.test(p)) return "config";
+  if (/^\/(?:backups?|dumps?|exports?|sql)(?:\/|$)|\/(?:users|clients|customers|dump|backup|data)\.json$|\.(?:sql|csv|jsonl|bak|zip|gz|tar|7z|rar)$/i.test(p)) return "backup";
+  if (/^\/(?:api|graphql|openapi\.json|swagger\.json|v1\/users|v2\/users)(?:\/|$)/i.test(p)) return "api";
+  if (SECRET_PATH.test(p) && !/^\/(?:wp-|phpinfo|info\.php|adminer|phpmyadmin|pma|admin|login|xmlrpc|cgi-bin|actuator|server-)/i.test(p)) return "config";
   if (!p) {
     if (BACKUP_LURES.has(lure)) return "backup";
     if (API_LURES.has(lure)) return "api";
@@ -2709,13 +2864,1043 @@ function labelAnalytics(base, raw, lang) {
     analytics_window: { sampleSize: base.sampleSize, limit: base.windowLimit, since: base.windowStart, sampleSizeLabel: num(base.sampleSize) }
   };
 }
+// ---- v7: bulk dump engine (lean deterministic rows, streamed; per-download canary tokens) ----
+var BK_WORDS = "abandon ability able about above absent absorb abstract absurd abuse access accident account accuse achieve acid acoustic acquire across act action actor actress actual adapt add addict address adjust admit adult advance advice aerobic affair afford afraid again age agent agree ahead aim air airport aisle alarm album alcohol alert alien all alley allow almost alone alpha already also alter always amateur amazing among amount amused analyst anchor ancient anger angle angry animal ankle announce annual another answer antenna antique anxiety any apart apology appear apple approve april arch arctic area arena argue arm armed armor army around arrange arrest arrive arrow art artefact artist artwork ask aspect assault asset assist assume asthma athlete atom attack attend attitude attract auction audit august aunt author auto autumn average avocado avoid awake aware away awesome awful awkward axis baby bachelor bacon badge bag balance balcony ball bamboo banana banner bar barely bargain barrel base basic basket battle beach bean beauty because become beef before begin behave behind believe below belt bench benefit best betray better between beyond bicycle bid bike bind biology bird birth bitter black blade blame blanket blast bleak bless blind blood blossom blouse blue blur blush board boat body boil bomb bone bonus book boost border boring borrow boss bottom bounce box boy bracket brain brand brass brave bread breeze brick bridge brief bright bring brisk broccoli broken bronze broom brother brown brush bubble buddy budget buffalo build bulb bulk bullet bundle bunker burden burger burst bus business busy butter buyer buzz cabbage cabin cable cactus cage cake call calm camera camp can canal cancel candy cannon canoe canvas canyon capable capital captain car carbon card cargo carpet carry cart case cash casino castle casual cat catalog catch category cattle caught cause caution cave ceiling celery cement census century cereal certain chair chalk champion change chaos chapter charge chase chat cheap check cheese chef cherry chest chicken chief child chimney choice choose chronic chuckle chunk churn cigar cinnamon circle citizen city civil claim clap clarify claw clay clean clerk clever click client cliff climb clinic clip clock clog close cloth cloud clown club clump cluster clutch coach coast coconut code coffee coil coin collect color column combine come comfort comic common company concert conduct confirm congress connect consider control convince cook cool copper copy coral core corn correct cost cotton couch country couple course cousin cover coyote crack cradle craft cram crane crash crater crawl crazy cream credit creek crew cricket crime crisp critic crop cross crouch crowd crucial cruel cruise crumble crunch crush cry crystal cube culture cup cupboard curious current curtain curve cushion custom cute cycle dad damage damp dance danger daring dash daughter dawn day deal debate debris decade december decide decline decorate decrease deer defense define defy degree delay deliver demand demise denial dentist deny depart depend deposit depth deputy derive describe desert design desk despair destroy detail detect develop device devote diagram dial diamond diary dice diesel diet differ digital dignity dilemma dinner dinosaur direct dirt disagree discover disease dish dismiss disorder display distance divert divide divorce dizzy doctor document dog doll dolphin domain donate donkey donor door dose double dove draft dragon drama drastic draw dream dress drift drill drink drip drive drop drum dry duck dumb dune during dust dutch duty dwarf dynamic eager eagle early earn earth easily east easy echo ecology economy edge edit educate effort egg eight either elbow elder electric elegant element elephant elevator elite else embark embody embrace emerge emotion employ empower empty enable enact end endless endorse enemy energy enforce engage engine enhance enjoy enlist enough enrich enroll ensure enter entire entry envelope episode equal equip era erase erode erosion error erupt escape essay essence estate eternal ethics evidence evil evoke evolve exact example excess exchange excite exclude excuse execute exercise exhaust exhibit exile exist exit exotic expand expect expire explain expose express extend extra eye eyebrow fabric face faculty fade faint faith fall false fame family famous fan fancy fantasy farm fashion fat fatal father fatigue fault favorite feature february federal fee feed feel female fence festival fetch fever few fiber fiction field figure file film filter final find fine finger finish fire firm first fiscal fish fit fitness fix flag flame flash flat flavor flee flight flip float flock floor flower fluid flush fly foam focus fog foil fold follow food foot force forest forget fork fortune forum forward fossil foster found fox fragile frame frequent fresh friend fringe frog front frost frown frozen fruit fuel fun funny furnace fury future gadget gain galaxy gallery game gap garage garbage garden garlic garment gas gasp gate gather gauge gaze general genius genre gentle genuine gesture ghost giant gift giggle ginger giraffe girl give glad glance glare glass glide glimpse globe gloom glory glove glow glue goat goddess gold good goose gorilla gospel gossip govern gown grab grace grain grant grape grass gravity great green grid grief grit grocery group grow grunt guard guess guide guilt guitar gun gym habit hair half hammer hamster hand happy harbor hard harsh harvest hat have hawk hazard head health heart heavy hedgehog height hello helmet help hen hero hidden high hill hint hip hire history hobby hockey hold hole holiday hollow home honey hood hope horn horror horse hospital host hotel hour hover hub huge human humble humor hundred hungry hunt hurdle hurry hurt husband hybrid ice icon idea identify idle ignore ill illegal illness image imitate immense immune impact impose improve impulse inch include income increase index indicate indoor industry infant inflict inform inhale inherit initial inject injury inmate inner innocent input inquiry insane insect inside inspire install intact interest into invest invite involve iron island isolate issue item ivory jacket jaguar jar jazz jealous jeans jelly jewel job join joke journey joy judge juice jump jungle junior junk just kangaroo keen keep ketchup key kick kid kidney kind kingdom kiss kit kitchen kite kitten kiwi knee knife knock know lab label labor ladder lady lake lamp language laptop large later latin laugh laundry lava law lawn lawsuit layer lazy leader leaf learn leave lecture left leg legal legend leisure lemon lend length lens leopard lesson letter level liar liberty library license life lift light like limb limit link lion liquid list little live lizard load loan lobster local lock logic lonely long loop lottery loud lounge love loyal lucky luggage lumber lunar lunch luxury lyrics machine mad magic magnet maid mail main major make mammal man manage mandate mango mansion manual maple marble march margin marine market marriage mask mass master match material math matrix matter maximum maze meadow mean measure meat mechanic medal media melody melt member memory mention menu mercy merge merit merry mesh message metal method middle midnight milk million mimic mind minimum minor minute miracle mirror misery miss mistake mix mixed mixture mobile model modify mom moment monitor monkey monster month moon moral more morning mosquito mother motion motor mountain mouse move movie much muffin mule multiply muscle museum mushroom music must mutual myself mystery myth naive name napkin narrow nasty nation nature near neck need negative neglect neither nephew nerve nest net network neutral never news next nice night noble noise nominee noodle normal north nose notable note nothing notice novel now nuclear number nurse nut oak obey object oblige obscure observe obtain obvious occur ocean october odor off offer office often oil okay old olive olympic omit once one onion online only open opera opinion oppose option orange orbit orchard order ordinary organ orient original orphan ostrich other outdoor outer output outside oval oven over own owner oxygen oyster ozone pact paddle page pair palace palm panda panel panic panther paper parade parent park parrot party pass patch path patient patrol pattern pause pave payment peace peanut pear peasant pelican pen penalty pencil people pepper perfect permit person pet phone photo phrase physical piano picnic picture piece pig pigeon pill pilot pink pioneer pipe pistol pitch pizza place planet plastic plate play please pledge pluck plug plunge poem poet point polar pole police pond pony pool popular portion position possible post potato pottery poverty powder power practice praise predict prefer prepare present pretty prevent price pride primary print priority prison private prize problem process produce profit program project promote proof property prosper protect proud provide public pudding pull pulp pulse pumpkin punch pupil puppy purchase purity purpose purse push put puzzle pyramid quality quantum quarter question quick quit quiz quote rabbit raccoon race rack radar radio rail rain raise rally ramp ranch random range rapid rare rate rather raven raw razor ready real reason rebel rebuild recall receive recipe record recycle reduce reflect reform refuse region regret regular reject relax release relief rely remain remember remind remove render renew rent reopen repair repeat replace report require rescue resemble resist resource response result retire retreat return reunion reveal review reward rhythm rib ribbon rice rich ride ridge rifle right rigid ring riot ripple risk ritual rival river road roast robot robust rocket romance roof rookie room rose rotate rough round route royal rubber rude rug rule run runway rural sad saddle sadness safe sail salad salmon salon salt salute same sample sand satisfy satoshi sauce sausage save say scale scan scare scatter scene scheme school science scissors scorpion scout scrap screen script scrub sea search season seat second secret section security seed seek segment select sell seminar senior sense sentence series service session settle setup seven shadow shaft shallow share shed shell sheriff shield shift shine ship shiver shock shoe shoot shop short shoulder shove shrimp shrug shuffle shy sibling sick side siege sight sign silent silk silly silver similar simple since sing siren sister situate six size skate sketch ski skill skin skirt skull slab slam sleep slender slice slide slight slim slogan slot slow slush small smart smile smoke smooth snack snake snap sniff snow soap soccer social sock soda soft solar soldier solid solution solve someone song soon sorry sort soul sound soup source south space spare spatial spawn speak special speed spell spend sphere spice spider spike spin spirit split spoil sponsor spoon sport spot spray spread spring spy square squeeze squirrel stable stadium staff stage stairs stamp stand start state stay steak steel stem step stereo stick still sting stock stomach stone stool story stove strategy street strike strong struggle student stuff stumble style subject submit subway success such sudden suffer sugar suggest suit summer sun sunny sunset super supply supreme sure surface surge surprise surround survey suspect sustain swallow swamp swap swarm swear sweet swift swim swing switch sword symbol symptom syrup system table tackle tag tail talent talk tank tape target task taste tattoo taxi teach team tell ten tenant tennis tent term test text thank that theme then theory there they thing this thought three thrive throw thumb thunder ticket tide tiger tilt timber time tiny tip tired tissue title toast tobacco today toddler toe together toilet token tomato tomorrow tone tongue tonight tool tooth top topic topple torch tornado tortoise toss total tourist toward tower town toy track trade traffic tragic train transfer trap trash travel tray treat tree trend trial tribe trick trigger trim trip trophy trouble truck true truly trumpet trust truth try tube tuition tumble tuna tunnel turkey turn turtle twelve twenty twice twin twist two type typical ugly umbrella unable unaware uncle uncover under undo unfair unfold unhappy uniform unique unit universe unknown unlock until unusual unveil update upgrade uphold upon upper upset urban urge usage use used useful useless usual utility vacant vacuum vague valid valley valve van vanish vapor various vast vault vehicle velvet vendor venture venue verb verify version very vessel veteran viable vibrant vicious victory video view village vintage violin virtual virus visa visit visual vital vivid vocal voice void volcano volume vote voyage wage wagon wait walk wall walnut want warfare warm warrior wash wasp waste water wave way wealth weapon wear weasel weather web wedding weekend weird welcome west wet whale what wheat wheel when where whip whisper wide width wife wild will win window wine wing wink winner winter wire wisdom wise wish witness wolf woman wonder wood wool word work world worry worth wrap wreck wrestle wrist write wrong yard year yellow you young youth zebra zero zone zoo".split(" ");
+var BK_H3 = [];
+var BK_H2 = [];
+var BK_D2 = [];
+(function bkInit() {
+  for (let i = 0; i < 4096; i++) BK_H3.push(i.toString(16).padStart(3, "0"));
+  for (let i = 0; i < 256; i++) BK_H2.push(i.toString(16).padStart(2, "0"));
+  for (let i = 0; i < 100; i++) BK_D2.push(String(i).padStart(2, "0"));
+})();
+var BK_B32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+var BK_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+var BK_B64 = "./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+var BK_B34 = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+var BK_PCL = "ABDEFGHJLNPQRSTUWXYZ";
+var BK_SEP = ["-", " ", ""];
+function bkBad(s) {
+  for (let i = 0, n = s.length - 3; i < n; i++) {
+    const a = s.charCodeAt(i) | 32;
+    if (a === 115) {
+      const b = s.charCodeAt(i + 1) | 32;
+      if (b === 121 && (s.charCodeAt(i + 2) | 32) === 110) return true;
+      if (b === 110 && (s.charCodeAt(i + 2) | 32) === 116 && (s.charCodeAt(i + 3) | 32) === 120) return true;
+    } else if (a === 102) {
+      if ((s.charCodeAt(i + 1) | 32) === 97 && (s.charCodeAt(i + 2) | 32) === 107 && (s.charCodeAt(i + 3) | 32) === 101) return true;
+    } else if (a === 120 || a === 121 || a === 122) {
+      const b = s.charCodeAt(i + 1) | 32;
+      if (a === 122 && b === 122) return true;
+      if (b === 112) {
+        const c = s.charCodeAt(i + 2) | 32;
+        if (c === 114 && (s.charCodeAt(i + 3) | 32) === 118) return true;
+        if (c === 117 && (s.charCodeAt(i + 3) | 32) === 98) return true;
+      }
+    }
+  }
+  return false;
+}
+function bkSlug(s) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+}
+var BK_LOCS = (function () {
+  const L = function (o) {
+    o.fmS = o.fm.map(bkSlug);
+    o.ffS = o.ff.map(bkSlug);
+    o.lnS = o.ln.map(bkSlug);
+    return o;
+  };
+  const zipRange = function (lo, hi) { return function (r) { return String(lo + r() % (hi - lo + 1)); }; };
+  const ukPost = function (area, maxd) {
+    return function (r) {
+      const x = r();
+      return area + (1 + x % maxd) + " " + (1 + (x >>> 8) % 9) + BK_PCL[(x >>> 14) % BK_PCL.length] + BK_PCL[(x >>> 19) % BK_PCL.length];
+    };
+  };
+  return [
+    L({ code: "US", country: "United States", w: 28, iban: null, ph: "US",
+      fm: ["James", "Robert", "John", "Michael", "David", "William", "Richard", "Joseph", "Thomas", "Christopher", "Daniel", "Matthew", "Anthony", "Mark", "Steven", "Andrew", "Kevin", "Brian", "Ryan", "Eric"],
+      ff: ["Mary", "Patricia", "Jennifer", "Linda", "Elizabeth", "Barbara", "Susan", "Jessica", "Sarah", "Karen", "Lisa", "Nancy", "Emily", "Ashley", "Megan", "Rachel", "Amanda", "Laura", "Heather", "Nicole"],
+      ln: ["Walker", "Hayes", "Bennett", "Powell", "Long", "Patterson", "Hughes", "Flores", "Butler", "Simmons", "Foster", "Bryant", "Alexander", "Russell", "Griffin", "Myers", "Ford", "Hamilton", "Graham", "Sullivan", "West", "Cole", "Turner", "Brooks", "Ross", "Price", "Wood", "Barnes", "Fisher", "Reynolds", "Gibson", "Marshall", "Owens", "Webb", "Stone", "Murphy"],
+      cities: [["Austin", zipRange(78701, 78759)], ["Madison", zipRange(53703, 53726)], ["Boise", zipRange(83702, 83716)], ["Raleigh", zipRange(27601, 27616)], ["Spokane", zipRange(99201, 99224)], ["Tulsa", zipRange(74103, 74137)], ["Reno", zipRange(89501, 89523)], ["Lincoln", zipRange(68502, 68528)]],
+      streets: ["Maple", "Oak", "Cedar", "Elm", "Pine", "Washington", "Lake", "Hillcrest", "Sunset", "Jefferson", "Madison", "Walnut", "Highland", "Ridge"],
+      sfx: ["St", "Ave", "Rd", "Dr", "Ln", "Blvd", "Ct"],
+      line: function (r, loc) { const x = r(); return (100 + x % 9800) + " " + loc.streets[(x >>> 14) % loc.streets.length] + " " + loc.sfx[(x >>> 22) % loc.sfx.length] + ((x >>> 27) % 7 === 0 ? " Apt " + (1 + (x >>> 8) % 40) + "B" : ""); } }),
+    L({ code: "GB", country: "United Kingdom", w: 18, iban: "GB", ph: "GB",
+      fm: ["Oliver", "George", "Harry", "Jack", "Jacob", "Charlie", "Oscar", "Henry", "Alfie", "Leo", "Freddie", "Archie", "Thomas", "William", "Joshua", "Daniel", "Callum", "Liam", "Ryan", "Ethan"],
+      ff: ["Amelia", "Isla", "Ava", "Mia", "Emily", "Grace", "Lily", "Chloe", "Sophie", "Evie", "Poppy", "Ella", "Hannah", "Charlotte", "Megan", "Holly", "Jessica", "Lucy", "Freya", "Rebecca"],
+      ln: ["Clarke", "Wright", "Green", "Hall", "Wood", "Turner", "Parker", "Collins", "Edwards", "Campbell", "Mitchell", "Roberts", "Carter", "Phillips", "Shaw", "Barnes", "Fisher", "Murray", "Wallace", "Holmes", "Palmer", "Hunt", "Reid", "Bailey", "Cooper", "Harrison", "Knight", "Lloyd", "Morgan", "Pearson", "Stevens", "Watson", "Webster", "Ward", "Hudson"],
+      cities: [["Manchester", ukPost("M", 40)], ["Bristol", ukPost("BS", 40)], ["Leeds", ukPost("LS", 28)], ["York", ukPost("YO", 32)], ["Exeter", ukPost("EX", 5)], ["Norwich", ukPost("NR", 14)], ["Bath", ukPost("BA", 2)], ["Oxford", ukPost("OX", 4)]],
+      streets: ["Church", "Station", "Victoria", "Park", "Mill", "King", "Queen", "Green", "Manor", "Albert", "Windsor", "York", "Orchard", "High"],
+      sfx: ["Road", "Street", "Lane", "Close", "Avenue", "Gardens"],
+      line: function (r, loc) { const x = r(); return ((x >>> 25) % 8 === 0 ? "Flat " + (1 + x % 12) + ", " : "") + (1 + (x >>> 4) % 180) + " " + loc.streets[(x >>> 12) % loc.streets.length] + " " + loc.sfx[(x >>> 19) % loc.sfx.length]; } }),
+    L({ code: "CH", country: "Switzerland", w: 16, iban: "CH", ph: "CH",
+      fm: ["Lukas", "Noah", "Finn", "Leon", "Elias", "Julian", "Samuel", "Andreas", "Stefan", "Markus", "Jonas", "Reto", "Beat", "Urs", "Daniel", "Thomas"],
+      ff: ["Lena", "Mia", "Emma", "Sofia", "Laura", "Nina", "Clara", "Anna", "Martina", "Julia", "Sandra", "Elena", "Sabrina", "Nadja", "Corinne", "Rahel"],
+      ln: ["Meier", "Schmid", "Keller", "Weber", "Huber", "Steiner", "Gerber", "Baumann", "Frei", "Roth", "Berger", "Kuhn", "Blum", "Vogt", "Graf", "Wyss", "Fuchs", "Brunner", "Hofer", "Pfister", "Vogel", "Bucher", "Zimmermann", "Zürcher", "Haller", "Wirz", "Ammann", "Lüthi", "Ott", "Schneider", "Moser", "Bachmann", "Hess"],
+      cities: [["Basel", zipRange(4001, 4059)], ["Bern", zipRange(3000, 3027)], ["Lucerne", zipRange(6003, 6020)], ["Winterthur", zipRange(8400, 8411)], ["Thun", zipRange(3600, 3646)]],
+      streets: ["Bahnhofstrasse", "Dorfstrasse", "Hauptstrasse", "Kirchgasse", "Schulhausstrasse", "Seestrasse", "Bergstrasse", "Gartenweg", "Industriestrasse", "Rosenweg", "Birkenweg", "Poststrasse"],
+      line: function (r, loc) { const x = r(); return loc.streets[x % loc.streets.length] + " " + (1 + (x >>> 8) % 80); } }),
+    L({ code: "CH", country: "Switzerland", w: 10, iban: "CH", ph: "CH",
+      fm: ["Julien", "Nicolas", "Alexandre", "Maxime", "Yannick", "Cédric", "Olivier", "Sébastien", "Mathieu", "Gaël", "Loïc", "Pascal"],
+      ff: ["Céline", "Sandrine", "Valérie", "Aurélie", "Nathalie", "Laetitia", "Stéphanie", "Mélanie", "Florence", "Corinne", "Séverine", "Anne"],
+      ln: ["Rochat", "Favre", "Chevalley", "Pasche", "Cuendet", "Dufour", "Jaccard", "Mermoud", "Pittet", "Perret", "Bovet", "Genoud", "Rey", "Currat", "Progin", "Ducret", "Martin", "Bonvin", "Duc", "Pythoud"],
+      cities: [["Lausanne", zipRange(1000, 1018)], ["Sion", zipRange(1950, 1964)]],
+      streets: ["Rue du Lac", "Avenue de la Gare", "Chemin des Vignes", "Rue de la Paix", "Route de Cossonay", "Chemin du Bois", "Rue du Midi", "Avenue de Rumine", "Place du Marché", "Rue Centrale"],
+      line: function (r, loc) { const x = r(); return loc.streets[x % loc.streets.length] + " " + (1 + (x >>> 8) % 60); } }),
+    L({ code: "CH", country: "Switzerland", w: 4, iban: "CH", ph: "CH",
+      fm: ["Marco", "Luca", "Matteo", "Davide", "Fabio", "Mauro", "Paolo", "Simone"],
+      ff: ["Chiara", "Elisa", "Giulia", "Silvia", "Francesca", "Monica", "Federica", "Sara"],
+      ln: ["Bernasconi", "Bianchi", "Ferrari", "Rossi", "Conti", "Pedrazzi", "Lombardi", "Ghielmetti", "Monti", "Cattaneo", "Tognola", "Rezzonico"],
+      cities: [["Lugano", zipRange(6900, 6908)]],
+      streets: ["Via Nassa", "Via Pretorio", "Via Cantonale", "Via Motta", "Via San Gottardo", "Via Besso", "Viale Cattaneo", "Via Canova"],
+      line: function (r, loc) { const x = r(); return loc.streets[x % loc.streets.length] + " " + (1 + (x >>> 8) % 50); } }),
+    L({ code: "FR", country: "France", w: 24, iban: "FR", ph: "FR",
+      fm: ["Lucas", "Hugo", "Louis", "Nathan", "Enzo", "Raphaël", "Arthur", "Ethan", "Adam", "Paul", "Tom", "Antoine", "Julien", "Maxime", "Thomas", "Nicolas", "Pierre", "Mathieu", "Romain", "Baptiste"],
+      ff: ["Camille", "Manon", "Léa", "Chloé", "Jade", "Louise", "Alice", "Lina", "Rose", "Juliette", "Inès", "Sarah", "Anna", "Emma", "Marie", "Clémence", "Pauline", "Océane", "Élodie", "Margaux"],
+      ln: ["Martin", "Bernard", "Dubois", "Thomas", "Robert", "Petit", "Durand", "Leroy", "Moreau", "Simon", "Laurent", "Michel", "Garcia", "Bertrand", "Roux", "Vincent", "Fournier", "Morel", "Girard", "Andre", "Mercier", "Dupont", "Lambert", "Blanc", "Guerin", "Faure", "Rousseau", "Fontaine", "Chevalier", "Perrin", "Gauthier", "Lemaire", "Barbier", "Colin"],
+      cities: [["Lyon", zipRange(69001, 69009)], ["Nantes", zipRange(44000, 44300)], ["Lille", zipRange(59000, 59800)], ["Toulouse", zipRange(31000, 31500)], ["Rennes", zipRange(35000, 35700)], ["Dijon", zipRange(21000, 21000)], ["Bordeaux", zipRange(33000, 33800)], ["Grenoble", zipRange(38000, 38100)]],
+      streets: ["rue de la République", "avenue Jean Jaurès", "rue Victor Hugo", "boulevard Gambetta", "rue Pasteur", "rue du Moulin", "chemin des Écoles", "place de la Mairie", "rue des Lilas", "rue Nationale", "allée des Tilleuls", "rue du Général Leclerc"],
+      line: function (r, loc) { const x = r(); return (1 + x % 120) + " " + loc.streets[(x >>> 8) % loc.streets.length]; } })
+  ];
+})();
+var BK_LOC_W = (function () {
+  const out = [];
+  for (const l of BK_LOCS) for (let i = 0; i < l.w; i++) out.push(l);
+  return out;
+})();
+var BK_WORDS_PW = ["dragon", "monkey", "soccer", "sunshine", "princess", "football", "welcome", "freedom", "bitcoin", "letmein", "shadow", "master", "hunter", "summer", "winter", "secret"];
+var BK_SEASONS = ["Spring", "Summer", "Autumn", "Winter"];
+var BK_TX_WORDS = null;
+function bkMix(x) {
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x7feb352d);
+  x ^= x >>> 15;
+  x = Math.imul(x, 0x846ca68b);
+  return (x ^ x >>> 16) >>> 0;
+}
+var BK_L = 0;
+var BK_R = 0;
+function bkEnc(k, l, r) {
+  for (let i = 0; i < 4; i++) {
+    const t = (l ^ bkMix((r ^ k[i]) >>> 0)) >>> 0;
+    l = r;
+    r = t;
+  }
+  BK_L = l;
+  BK_R = r;
+}
+function bkDec(k, l, r) {
+  for (let i = 3; i >= 0; i--) {
+    const p = (r ^ bkMix((l ^ k[i]) >>> 0)) >>> 0;
+    r = l;
+    l = p;
+  }
+  BK_L = l;
+  BK_R = r;
+}
+function bkKeys(secret) {
+  const s = keySeed("canary-v1:" + (secret || "dev-canary"));
+  const k0 = Number(s & 0xffffffffn) >>> 0;
+  const k1 = Number(s >> 32n & 0xffffffffn) >>> 0;
+  return [k0, k1, bkMix(k0 ^ 0x9e3779b9), bkMix(k1 ^ 0x7f4a7c15)];
+}
+function bkHex8(n) {
+  return BK_H3[n >>> 20 & 4095] + BK_H3[n >>> 8 & 4095] + BK_H2[n & 255];
+}
+function bkTokHex(spec, idx) {
+  bkEnc(spec.k, spec.batchHi, (spec.batchLo4 << 24 | idx) >>> 0);
+  return bkHex8(BK_L) + bkHex8(BK_R);
+}
+function bkTok36(spec, idx) {
+  bkEnc(spec.k, spec.batchHi, (spec.batchLo4 << 24 | idx) >>> 0);
+  return BK_L.toString(36).padStart(7, "0") + BK_R.toString(36).padStart(7, "0");
+}
+function bkFromTokHex(k, tok) {
+  const l = parseInt(tok.slice(0, 8), 16) >>> 0;
+  const r = parseInt(tok.slice(8, 16), 16) >>> 0;
+  bkDec(k, l, r);
+  return { batchHi: BK_L, batchLo4: BK_R >>> 24, idx: BK_R & 16777215 };
+}
+function bkFromTok36(k, tok) {
+  const l = parseInt(tok.slice(0, 7), 36);
+  const r = parseInt(tok.slice(7, 14), 36);
+  if (!(l <= 4294967295) || !(r <= 4294967295)) return null;
+  bkDec(k, l >>> 0, r >>> 0);
+  return { batchHi: BK_L, batchLo4: BK_R >>> 24, idx: BK_R & 16777215 };
+}
+function bkBatchId(hi, lo4) {
+  return bkHex8(hi) + lo4.toString(16);
+}
+function bkHex(r, n) {
+  let out = "";
+  while (out.length < n) {
+    const x = r();
+    out += BK_H3[x & 4095] + BK_H3[x >>> 12 & 4095] + BK_H2[x >>> 24];
+  }
+  return out.length > n ? out.slice(0, n) : out;
+}
+function bkPick(r, alpha, n, bits) {
+  let out = "";
+  const mask = (1 << bits) - 1;
+  const per = Math.floor(32 / bits);
+  while (out.length < n) {
+    let x = r();
+    for (let j = 0; j < per && out.length < n; j++) {
+      out += alpha[x & mask];
+      x >>>= bits;
+    }
+  }
+  return out;
+}
+function bkB58(r, n) {
+  let out = "";
+  while (out.length < n) {
+    let x = r();
+    for (let j = 0; j < 5 && out.length < n; j++) {
+      out += BK_B58[x % 58];
+      x = Math.floor(x / 58);
+    }
+  }
+  return out;
+}
+function bkDigits(r, n) {
+  let out = "";
+  while (out.length < n) {
+    const x = r();
+    out += BK_D2[x % 100] + BK_D2[(x >>> 7) % 100];
+  }
+  return out.length > n ? out.slice(0, n) : out;
+}
+function bkAlnum(r, n) {
+  let out = "";
+  while (out.length < n) {
+    let x = r();
+    for (let j = 0; j < 6 && out.length < n; j++) {
+      out += BK_B34[x % 34];
+      x = Math.floor(x / 34);
+    }
+  }
+  return out;
+}
+function bkMod97(bban, cc, chk) {
+  let m = 0;
+  for (let i = 0; i < bban.length; i++) {
+    const c = bban.charCodeAt(i);
+    m = c <= 57 ? (m * 10 + c - 48) % 97 : (m * 100 + c - 55) % 97;
+  }
+  for (let i = 0; i < 2; i++) m = (m * 100 + cc.charCodeAt(i) - 55) % 97;
+  return (m * 100 + chk) % 97;
+}
+function bkIban0(cc, r) {
+  let bban;
+  switch (cc) {
+    case "CH": bban = bkDigits(r, 5) + bkAlnum(r, 12); break;
+    case "FR": bban = bkDigits(r, 10) + bkAlnum(r, 11) + bkDigits(r, 2); break;
+    case "DE": bban = bkDigits(r, 18); break;
+    case "GB": bban = bkPick(r, "ABDEFGHJLNPQRSTUWXYZABDEFGHJLNPQ", 4, 5) + bkDigits(r, 14); break;
+    case "LU": bban = bkDigits(r, 3) + bkAlnum(r, 13); break;
+    case "NL": bban = bkPick(r, "ABDEFGHJLNPQRSTUWXYZABDEFGHJLNPQ", 4, 5) + bkDigits(r, 10); break;
+    case "ES": bban = bkDigits(r, 20); break;
+    default: bban = bkPick(r, "ABDEFGHJLNPQRSTUWXYZABDEFGHJLNPQ", 1, 5) + bkDigits(r, 10) + bkAlnum(r, 12);
+  }
+  let chk = 2 + r() % 97;
+  if (bkMod97(bban, cc, chk) === 1) chk = chk >= 98 ? 2 : chk + 1;
+  return cc + BK_D2[chk] + bban;
+}
+function bkPhone(code, r) {
+  const x = r();
+  const sep = BK_SEP[x % 3];
+  const y = x >>> 4;
+  if (code === "US") return "+1" + sep + "555" + sep + "01" + BK_D2[y % 100];
+  if (code === "GB") return "+44" + sep + "7700" + sep + "900" + String(1000 + y % 1000).slice(1);
+  if (code === "CH") return "+41" + sep + "70" + sep + "000" + sep + BK_D2[y % 100] + BK_D2[(y >>> 7) % 100];
+  return "+33" + sep + "6" + sep + "00" + sep + "00" + sep + BK_D2[y % 100] + BK_D2[(y >>> 7) % 100];
+}
+function bkBcrypt0(r) {
+  const cost = r() % 100 < 75 ? "10" : "12";
+  const salt = bkPick(r, BK_B64, 21, 6) + ".Oeu"[r() & 3];
+  const digest = bkPick(r, BK_B64, 30, 6) + ".CGKOSWaeimquy26"[r() & 15];
+  return "$2b$" + cost + "$" + salt + digest;
+}
+var BK_GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+function bkPm(chk, v) {
+  const top = chk >>> 25;
+  chk = (chk & 0x1ffffff) << 5 ^ v;
+  if (top & 1) chk ^= 0x3b6a57b2;
+  if (top & 2) chk ^= 0x26508e6d;
+  if (top & 4) chk ^= 0x1ea119fa;
+  if (top & 8) chk ^= 0x3d4233dd;
+  if (top & 16) chk ^= 0x2a1462b3;
+  return chk;
+}
+var BK_CHK_BC = (function () {
+  let chk = 1;
+  for (const v of [3, 3, 0, 2, 3]) chk = bkPm(chk, v);
+  return chk;
+})();
+function bkBechChk(addr) {
+  let chk = BK_CHK_BC;
+  for (let i = 3; i < addr.length; i++) chk = bkPm(chk, BK_B32.indexOf(addr[i]));
+  return chk;
+}
+function bkBech0(r) {
+  let s = "bc1q", chk = bkPm(BK_CHK_BC, 0), x = 0, j = 6;
+  for (let i = 0; i < 38; i++) {
+    if (j === 6) {
+      x = r();
+      j = 0;
+    }
+    const v = x & 31;
+    x >>>= 5;
+    j++;
+    chk = bkPm(chk, v);
+    s += BK_B32[v];
+  }
+  if (chk === 1) s = s.slice(0, -1) + (s[s.length - 1] === "q" ? "p" : "q");
+  return s;
+}
+var BK_STRICT_LEGACY = false;
+function bkLegacy0(r) {
+  return "1" + BK_B58[r() % 25] + bkB58(r, 32);
+}
+
+function bkBcrypt(r) {
+  for (;;) {
+    const v = bkBcrypt0(r);
+    if (!bkBad(v)) return v;
+  }
+}
+function bkBech(r) {
+  for (;;) {
+    const v = bkBech0(r);
+    if (!bkBad(v)) return v;
+  }
+}
+function bkLegacy(r) {
+  for (;;) {
+    const v = bkLegacy0(r);
+    if (!bkBad(v)) return v;
+  }
+}
+function bkIban(cc, r) {
+  for (;;) {
+    const v = bkIban0(cc, r);
+    if (!bkBad(v)) return v;
+  }
+}
+function bkMoney(r, max, dec) {
+  const c = Math.floor(r() / 4294967296 * (r() / 4294967296) * max);
+  const p = dec === 2 ? 100 : dec === 6 ? 1e6 : 1e8;
+  return (c / p | 0) + "." + String(c % p).padStart(dec, "0");
+}
+function bkSeed(r) {
+  const idx = [];
+  for (let i = 0; i < 12; i++) idx.push(r() & 2047);
+  const ent = new Uint8Array(16);
+  let acc = 0, bits = 0, o = 0;
+  for (let i = 0; i < 12 && o < 16; i++) {
+    acc = acc << 11 | idx[i];
+    bits += 11;
+    while (bits >= 8 && o < 16) {
+      ent[o++] = acc >>> bits - 8 & 255;
+      bits -= 8;
+      acc &= (1 << bits) - 1;
+    }
+  }
+  if ((sha256(ent)[0] >>> 4) === (idx[11] & 15)) idx[11] ^= 1;
+  let s = BK_WORDS[idx[0]];
+  for (let i = 1; i < 12; i++) s += " " + BK_WORDS[idx[i]];
+  return s;
+}
+var BK_MC2 = ["51", "52", "53", "54", "55"];
+function bkCard(r) {
+  const x = r() % 100;
+  let prefix, len;
+  if (x < 45) { prefix = "4"; len = 16; }
+  else if (x < 75) { const y = r(); prefix = y % 10 < 7 ? BK_MC2[(y >>> 4) % 5] : String(2221 + (y >>> 4) % 500); len = 16; }
+  else if (x < 85) { prefix = r() & 1 ? "34" : "37"; len = 15; }
+  else if (x < 91) { prefix = r() & 1 ? "6011" : "65"; len = 16; }
+  else if (x < 96) { prefix = "35" + (28 + r() % 62); len = 16; }
+  else { prefix = "36"; len = 14; }
+  const body = prefix + bkDigits(r, len - 1 - prefix.length);
+  let sum = 0;
+  for (let j = 0, i = body.length - 1; i >= 0; i--, j++) {
+    let d = body.charCodeAt(i) - 48;
+    if (j % 2 === 0) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  const correct = (10 - sum % 10) % 10;
+  const wrong = (correct + 1 + r() % 9) % 10;
+  const cx = r();
+  return { num: body + wrong, cvv: len === 15 ? BK_D2[cx % 100] + BK_D2[(cx >>> 8) % 100] : String(1000 + cx % 1000).slice(1), exp: BK_D2[1 + (cx >>> 12) % 12] + "/" + (27 + (cx >>> 20) % 5) };
+}
+function bkPassword(r, first, last, by, tok) {
+  const x = r();
+  const p = x % 10;
+  const cap = first[0].toUpperCase() + first.slice(1).toLowerCase();
+  if (p === 0) return cap + by;
+  if (p === 1) return cap + BK_D2[(x >>> 4 & 127) % 100] + "!";
+  if (p === 2) return BK_SEASONS[x >>> 5 & 3] + (2019 + (x >>> 8) % 8) + "!";
+  if (p === 3) return BK_WORDS_PW[x >>> 5 & 15] + BK_D2[(x >>> 10 & 127) % 100] + BK_D2[(x >>> 16 & 127) % 100];
+  if (p === 4) return last[0].toUpperCase() + last.slice(1).toLowerCase() + BK_D2[(x >>> 6 & 127) % 100] + "#";
+  if (p === 5) return "qwerty" + (100 + x % 900);
+  if (p === 6) return cap + "_" + BK_D2[(x >>> 6 & 127) % 100] + BK_D2[(x >>> 12 & 127) % 100];
+  return tok();
+}
+var BK_KINDS = {
+  sql: { lure: "sql_dump", ctype: "text/plain; charset=utf-8", premium: false },
+  csv: { lure: "csv_export", ctype: "text/csv; charset=utf-8", premium: false },
+  wcsv: { lure: "csv_dump", ctype: "text/csv; charset=utf-8", premium: false },
+  jsonl: { lure: "jsonl_dump", ctype: "application/x-ndjson; charset=utf-8", premium: false },
+  ujsonl: { lure: "jsonl_export", ctype: "application/x-ndjson; charset=utf-8", premium: false },
+  json: { lure: "api_export", ctype: "application/json; charset=utf-8", premium: false },
+  combo: { lure: "combo_list", ctype: "text/plain; charset=utf-8", premium: true },
+  fullz: { lure: "fullz_sheet", ctype: "text/plain; charset=utf-8", premium: true },
+  cards: { lure: "cards_dump", ctype: "text/plain; charset=utf-8", premium: true },
+  wallet: { lure: "wallet_backup", ctype: "text/plain; charset=utf-8", premium: true }
+};
+// base rows per file (before per-file variation 55%-100%); tuned from CPU measurements, see tools/bench_v7.mjs
+var BK_ROWS = { sql: 4096, csv: 4096, wcsv: 4096, jsonl: 4096, ujsonl: 4096, json: 4096, combo: 4096, fullz: 4096, cards: 4096, wallet: 1024 };
+var BK_AVG_BYTES = { sql: 860, csv: 620, wcsv: 330, jsonl: 520, ujsonl: 800, json: 810, combo: 36, fullz: 380, cards: 230, wallet: 520 };
+var SQL_COLS = "id, full_name, username, email, phone, country, city, address, postal_code, birth_date, kyc_tier, balance_usd, iban, card_last4, password_hash, btc_bech32, btc_legacy, eth_address, api_key, created_at";
+var CSV_COLS = "id,full_name,username,email,phone,country,city,address,postal_code,birth_date,kyc_tier,balance_usd,iban,card_last4,password_hash,btc_bech32,btc_legacy,eth_address,api_key,created_at";
+function bkHead(spec) {
+  switch (spec.kind) {
+    case "sql":
+      return "--\n-- PostgreSQL database dump\n--\n\n-- Dumped from database version 15.4\n-- Dumped by pg_dump version 15.4\n-- Snapshot: " + spec.week + (spec.parts > 1 ? "\n-- Part " + spec.part + " of " + spec.parts : "") + "\n\nSET statement_timeout = 0;\nSET client_encoding = 'UTF8';\n\nBEGIN;\n";
+    case "csv": return CSV_COLS + "\n";
+    case "wcsv": return "id,username,btc_bech32,btc_legacy,eth_address,balance_btc,balance_eth,balance_usd\n";
+    case "json": return "[\n";
+    case "fullz": return "ID|NAME|DOB|ADDRESS|CITY|ZIP|COUNTRY|PHONE|EMAIL|PASSWORD|IBAN|CARD|EXP|CVV|KYC_REF|TIER\n";
+    case "cards": return "CARD|EXP|CVV|NAME|ADDRESS|CITY|ZIP|COUNTRY|EMAIL|PASSWORD|REF\n";
+    case "wallet": return "# wallet backup export " + spec.week + " | " + spec.rows + " entries\n\n";
+    default: return "";
+  }
+}
+function bkFoot(spec) {
+  if (spec.kind === "sql") return "COMMIT;\n";
+  if (spec.kind === "json") return "\n]\n";
+  return "";
+}
+function bulkSpec(o) {
+  const hex9 = bkBatchId(o.batchHi, o.batchLo4);
+  const seed = keySeed("batch:" + hex9 + ":" + o.week);
+  const s0 = Number(seed & 0xffffffffn) | 0;
+  const s1 = Number(seed >> 32n & 0xffffffffn) | 0;
+  const rot = rotationKeys(o.now);
+  return {
+    kind: o.kind, week: o.week, rows: o.rows, chunk: o.chunk || 250, part: o.part || 1, parts: o.parts || 1,
+    batchHi: o.batchHi >>> 0, batchLo4: o.batchLo4 & 15, batchId: hex9, k: o.k,
+    s0, s1, s2: Math.imul(s0 ^ 0x5bd1e995, 0x2545f491) ^ s1 | 0,
+    idBase: 1000 + Number((seed >> 7n) % 590000000n),
+    sa: (bkMix((s0 ^ 0x1234567) >>> 0) | 1) & 8191, oa: bkMix((s1 ^ 0x2345678) >>> 0) & 8191,
+    sb: (bkMix((s1 ^ 0x3456789) >>> 0) | 1) & 8191, ob: bkMix((s0 ^ 0x456789a) >>> 0) & 8191,
+    sc: (bkMix((s0 ^ 0x56789ab) >>> 0) | 1) & 8191, oc: bkMix((s1 ^ 0x6789abc) >>> 0) & 8191,
+    year: Number(rot.week.slice(0, 4)), weekStart: rot.weekStart
+  };
+}
+function bulkRowCount(kind, name, week, limit) {
+  const f = 0.55 + Number(keySeed("size:" + week + ":" + name.toLowerCase()) % 451n) / 1000;
+  let n = Math.max(50, Math.floor(BK_ROWS[kind] * f));
+  if (limit && limit < n) n = limit;
+  return n;
+}
+
+// ---- v7 pools: built once per isolate at startup (not charged to a request); rows are recombined per download ----
+var BK_N = 4096;
+var BK_NS = 1024;
+function bkRng(key) {
+  const sd = keySeed(key);
+  let a = Number(sd & 0xffffffffn) | 0, b = Number(sd >> 32n & 0xffffffffn) | 0, c = Math.imul(a ^ 0x5bd1e995, 0x2545f491) ^ b | 0, d = 1;
+  const r = function () {
+    const t = (a + b | 0) + d | 0;
+    d = d + 1 | 0;
+    a = b ^ b >>> 9;
+    b = c + (c << 3) | 0;
+    c = (c << 21 | c >>> 11) + t | 0;
+    return t >>> 0;
+  };
+  for (let i = 0; i < 12; i++) r();
+  return r;
+}
+function bkIdentity(r, year) {
+  const loc = BK_LOC_W[r() % 100];
+  const gx = r();
+  const male = (gx & 1) === 0;
+  const fl = male ? loc.fm : loc.ff;
+  const fi = (gx >>> 1) % fl.length;
+  const li = r() % loc.ln.length;
+  const first = fl[fi], last = loc.ln[li];
+  const fs = (male ? loc.fmS : loc.ffS)[fi], ls = loc.lnS[li];
+  const cty = loc.cities[r() % loc.cities.length];
+  const yx = r();
+  const age = 19 + Math.floor(((yx & 65535) + (yx >>> 16)) / 131070 * 60);
+  const by = year - age;
+  const bx = r();
+  const birth = by + "-" + BK_D2[1 + bx % 12] + "-" + BK_D2[1 + (bx >>> 8) % 28];
+  const yy = BK_D2[by % 100];
+  const ex = r();
+  let local;
+  switch (ex & 7) {
+    case 0: local = fs + "." + ls; break;
+    case 1: local = fs + "." + ls + yy; break;
+    case 2: local = fs[0] + ls; break;
+    case 3: local = fs + "_" + ls; break;
+    case 4: local = fs + ls + by; break;
+    case 5: local = ls + "." + fs; break;
+    case 6: local = fs + "." + ls + BK_D2[(ex >>> 8 & 127) % 100]; break;
+    default: local = fs[0] + "." + ls + yy;
+  }
+  const email = local + "@" + MAIL_DOMAINS[(ex >>> 12) % MAIL_DOMAINS.length];
+  const username = fs + "." + ls + BK_D2[(ex >>> 20 & 127) % 100];
+  const px = r();
+  const phone = px % 10 === 0 ? null : bkPhone(loc.ph, r);
+  const line = loc.line(r, loc);
+  const zip = cty[1](r);
+  const city = (px >>> 8) % 10 === 0 ? null : cty[0];
+  const pwn = bkPassword(r, fs, ls, by, function () { return BK_WORDS_PW[r() & 15] + (1000 + r() % 9000); });
+  return { loc, name: first + " " + last, username, email, phone, line, zip, city, cityName: cty[0], birth, pwn, country: loc.country };
+}
+function bkBuildPools() {
+  const rot = rotationKeys(new Date());
+  const ri = bkRng("pool:v7:id:" + rot.week), rf = bkRng("pool:v7:fin:" + rot.week), rs = bkRng("pool:v7:seed:" + rot.week);
+  const year = Number(rot.week.slice(0, 4));
+  const N = BK_N;
+  const P = { week: rot.week };
+  const names = ["name", "email", "username", "pwn", "ibA", "s1", "c1", "j1", "w1", "jw1", "cdA", "fz1", "cityName"];
+  for (const k of names) P[k] = new Array(N);
+  const ibKeys = ["CH", "FR", "GB", "X"];
+  P.ib = {};
+  for (const k of ibKeys) P.ib[k] = new Array(N);
+  for (let k = 0; k < N; k++) {
+    const o = bkIdentity(ri, year);
+    P.name[k] = o.name; P.email[k] = o.email; P.username[k] = o.username; P.pwn[k] = o.pwn; P.cityName[k] = o.cityName;
+    P.ibA[k] = P.ib[o.loc.iban || "X"];
+    const ph = o.phone, ci = o.city;
+    P.s1[k] = ", '" + o.name + "', '" + o.username + "', '" + o.email + "', " + (ph === null ? "NULL" : "'" + ph + "'") + ", '" + o.country + "', " + (ci === null ? "NULL" : "'" + ci + "'") + ", '" + o.line + "', '" + o.zip + "', '" + o.birth + "', ";
+    P.c1[k] = ',"' + o.name + '","' + o.username + '","' + o.email + '",' + (ph === null ? "" : '"' + ph + '"') + ',"' + o.country + '",' + (ci === null ? "" : '"' + ci + '"') + ',"' + o.line + '","' + o.zip + '","' + o.birth + '",';
+    P.j1[k] = ',"full_name":"' + o.name + '","username":"' + o.username + '","email":"' + o.email + '","phone":' + (ph === null ? "null" : '"' + ph + '"') + ',"country":"' + o.country + '","city":' + (ci === null ? "null" : '"' + ci + '"') + ',"address":"' + o.line + '","postal_code":"' + o.zip + '","birth_date":"' + o.birth + '",';
+    P.w1[k] = ',"' + o.username + '","';
+    P.jw1[k] = ',"username":"' + o.username + '","kyc_tier":"';
+    P.cdA[k] = o.name + "|" + o.line + "|" + o.cityName + "|" + o.zip + "|" + o.country + "|" + o.email + "|";
+    P.fz1[k] = "|" + o.name + "|" + o.birth + "|" + o.line + "|" + o.cityName + "|" + o.zip + "|" + o.country + "|" + (ph || "") + "|" + o.email + "|";
+  }
+  for (const k of ibKeys) {
+    const ib = P.ib[k];
+    for (let j = 0; j < N; j++) ib[j] = rf() % 10 === 0 ? null : bkIban(k === "X" ? IBAN_COUNTRIES[rf() % IBAN_COUNTRIES.length] : k, rf);
+  }
+  const fnames = ["f1", "f2", "f3", "cf1", "cf2", "cf3", "jf1", "jf2", "jf3", "w2", "w3", "jw2", "jw3", "tail", "pw", "cp", "tier", "bech"];
+  for (const k of fnames) P[k] = new Array(N);
+  for (let k = 0; k < N; k++) {
+    const nx = rf();
+    const kyc = KYC[rf() % 5];
+    const bal = bkMoney(rf, 25e7, 2), bb = bkMoney(rf, 12e8, 8), be = bkMoney(rf, 18e7, 6);
+    const bech = bkBech(rf), legacy = bkLegacy(rf);
+    const card = nx % 10 === 0 ? null : BK_D2[(nx >>> 8 & 127) % 100] + BK_D2[(nx >>> 15 & 127) % 100];
+    const hash = rf() % 100 < 60 ? bkBcrypt(rf) : bkHex(rf, 64);
+    const key = (nx >>> 11) % 10 === 0 ? null : ["qh_live_", "cust_sk_", "vault_tok_"][(nx >>> 16) % 3] + bkHex(rf, rf() & 1 ? 24 : 32);
+    const cx = rf();
+    const t0 = cx % 100 < 30 ? rot.weekStart - 150 * 864e5 : CREATED_START;
+    const created = new Date(t0 + rf() / 4294967296 * (rot.weekStart - t0)).toISOString();
+    P.tail[k] = bkHex(rf, 4) + "q" + bkHex(rf, 19);
+    P.bech[k] = bech;
+    P.tier[k] = kyc;
+    P.f1[k] = "'" + kyc + "', '" + bal + "', ";
+    P.f2[k] = (card === null ? "NULL" : "'" + card + "'") + ", '" + hash + "', '" + bech + "', '" + legacy + "', '0x";
+    P.f3[k] = "', " + (key === null ? "NULL" : "'" + key + "'") + ", '" + created + "');\n";
+    P.cf1[k] = '"' + kyc + '","' + bal + '",';
+    P.cf2[k] = (card === null ? "" : '"' + card + '"') + ',"' + hash + '","' + bech + '","' + legacy + '","0x';
+    P.cf3[k] = '",' + (key === null ? "" : '"' + key + '"') + ',"' + created + '"\n';
+    P.jf1[k] = '"kyc_tier":"' + kyc + '","balance_usd":"' + bal + '",';
+    P.jf2[k] = '"card_last4":' + (card === null ? "null" : '"' + card + '"') + ',"password_hash":"' + hash + '","btc_bech32":"' + bech + '","btc_legacy":"' + legacy + '","eth_address":"0x';
+    P.jf3[k] = '","api_key":' + (key === null ? "null" : '"' + key + '"') + ',"created_at":"' + created + '"}';
+    P.w2[k] = bech + '","' + legacy + '","0x';
+    P.w3[k] = '","' + bb + '","' + be + '","' + bal + '"\n';
+    P.jw2[k] = kyc + '","balance_btc":"' + bb + '","balance_eth":"' + be + '","balance_usd":"' + bal + '","btc_bech32":"' + bech + '","btc_legacy":"' + legacy + '","eth_address":"0x';
+    P.jw3[k] = '","created_at":"' + created + '"}\n';
+    const loc = BK_LOC_W[rf() % 100];
+    P.pw[k] = bkPassword(rf, loc.fmS[rf() % loc.fm.length], loc.lnS[rf() % loc.ln.length], 1960 + rf() % 45, function () { return BK_WORDS_PW[rf() & 15] + (1000 + rf() % 9000); });
+    const cd = bkCard(rf);
+    P.cp[k] = cd.num + "|" + cd.exp + "|" + cd.cvv + "|";
+  }
+  P.seed = new Array(BK_NS);
+  for (let k = 0; k < BK_NS; k++) P.seed[k] = bkSeed(rs);
+  return P;
+}
+var BK_P = bkBuildPools();
+function bulkChunk(spec, from, n) {
+  const P = BK_P, kind = spec.kind, M = BK_N - 1, sa = spec.sa, oa = spec.oa, sb = spec.sb, ob = spec.ob, base = spec.idBase;
+  let out = from === 0 ? bkHead(spec) : "";
+  const end = from + n;
+  if (kind === "sql") {
+    const INS = "INSERT INTO public.users (" + SQL_COLS + ") VALUES (";
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const iban = P.ibA[a][b];
+      out += INS + (base + i) + P.s1[a] + P.f1[b] + (iban === null ? "NULL, " : "'" + iban + "', ") + P.f2[b] + bkTokHex(spec, i) + P.tail[b] + P.f3[b];
+    }
+  } else if (kind === "csv") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const iban = P.ibA[a][b];
+      out += '"' + (base + i) + '"' + P.c1[a] + P.cf1[b] + (iban === null ? "," : '"' + iban + '",') + P.cf2[b] + bkTokHex(spec, i) + P.tail[b] + P.cf3[b];
+    }
+  } else if (kind === "json" || kind === "ujsonl") {
+    const isArr = kind === "json";
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const iban = P.ibA[a][b];
+      out += (isArr ? (i === 0 ? "" : ",\n") : "") + '{"id":' + (base + i) + P.j1[a] + P.jf1[b] + (iban === null ? '"iban":null,' : '"iban":"' + iban + '",') + P.jf2[b] + bkTokHex(spec, i) + P.tail[b] + P.jf3[b] + (isArr ? "" : "\n");
+    }
+  } else if (kind === "wcsv") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      out += '"' + (base + i) + '"' + P.w1[a] + P.w2[b] + bkTokHex(spec, i) + P.tail[b] + P.w3[b];
+    }
+  } else if (kind === "jsonl") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      out += '{"id":' + (base + i) + P.jw1[a] + P.jw2[b] + bkTokHex(spec, i) + P.tail[b] + P.jw3[b];
+    }
+  } else if (kind === "combo") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const x = bkMix((i ^ spec.s0) >>> 0) % 10;
+      out += P.email[a] + ":" + (x < 4 ? P.pwn[a] : x < 7 ? P.pw[b] : bkTok36(spec, i)) + "\n";
+    }
+  } else if (kind === "cards") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const x = bkMix((i ^ spec.s0) >>> 0) % 10;
+      out += P.cp[b] + P.cdA[a] + (x < 4 ? P.pwn[a] : x < 7 ? P.pw[b] : bkTok36(spec, i)) + "|QH-" + bkTok36(spec, i).toUpperCase() + "\n";
+    }
+  } else if (kind === "fullz") {
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M;
+      const x = bkMix((i ^ spec.s0) >>> 0) % 10;
+      const iban = P.ibA[a][b];
+      out += (base + i) + P.fz1[a] + (x < 4 ? P.pwn[a] : x < 7 ? P.pw[b] : bkTok36(spec, i)) + "|" + (iban === null ? "" : iban) + "|" + P.cp[b] + "QH-" + bkTok36(spec, i).toUpperCase() + "|" + P.tier[b] + "\n";
+    }
+  } else if (kind === "wallet") {
+    const S = BK_NS - 1;
+    for (let i = from; i < end; i++) {
+      const a = Math.imul(i, sa) + oa & M, b = Math.imul(i, sb) + ob & M, c = Math.imul(i, spec.sc) + spec.oc & S;
+      out += "[w" + String(i + 1).padStart(5, "0") + "]\nlabel = " + P.username[a] + "\neth = 0x" + bkTokHex(spec, i) + P.tail[b] + "\nbtc = " + P.bech[b] + "\nmnemonic = " + P.seed[c] + "\nnote = " + P.name[a] + ", " + P.cityName[a] + "\n\n";
+    }
+  }
+  if (end >= spec.rows) out += bkFoot(spec);
+  return out;
+}
+
+// ---- v7: bulk routes, tarpit/drip streaming, canary lookup ----
+function tarpitOn(env) {
+  return !!env && env.ENVIRONMENT === "production" && env.TARPIT !== "off";
+}
+function bkSleep(ms) {
+  return new Promise(function (res) { setTimeout(res, ms); });
+}
+function bkJit(seed, i) {
+  return 0.6 + bkMix((seed ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0) % 800 / 1000;
+}
+function hasWindowParams(url) {
+  return url.searchParams.has("limit") || url.searchParams.has("page");
+}
+var ALIAS_TXT_ROOT = /* @__PURE__ */ new Set(["/combo.txt", "/combolist.txt", "/combos.txt", "/combo_list.txt", "/fullz.txt", "/wallet.txt", "/wallets.txt", "/wallet_backup.txt", "/seeds.txt", "/mnemonics.txt", "/keys.txt", "/cards.txt", "/cc.txt", "/ccs.txt", "/cvv.txt", "/cards_dump.txt"]);
+var ALIAS_TXT_DIR = /^\/(?:backups?|dumps|exports)\/[A-Za-z0-9._\/-]{1,120}\.(?:txt|lst)$/i;
+function premiumKind(p) {
+  if (/fullz|full[_-]?info|kyc[_-]?sheet/.test(p)) return "fullz";
+  if (/card|cvv|credit|\bccs?\b/.test(p)) return "cards";
+  if (/wallet|seed|mnemonic|keystore|keys/.test(p)) return "wallet";
+  return "combo";
+}
+function aliasKind(path) {
+  const p = path.toLowerCase();
+  if (ALIAS_SQL_ROOT.has(p) || ALIAS_SQL_DIR.test(p)) return "sql";
+  if (ALIAS_CSV_ROOT.has(p) || ALIAS_CSV_DIR.test(p)) return "csv";
+  if (ALIAS_JSONL_ROOT.has(p) || ALIAS_JSONL_DIR.test(p)) return "jsonl";
+  if (ALIAS_JSON_ROOT.has(p) || ALIAS_JSON_DIR.test(p)) return "json";
+  if (ALIAS_TXT_ROOT.has(p) || ALIAS_TXT_DIR.test(p)) return premiumKind(p);
+  if (ALIAS_API.has(p)) return "api";
+  return null;
+}
+var ALIAS_TO_BULK = { sql: "sql", csv: "csv", jsonl: "ujsonl", json: "json", combo: "combo", fullz: "fullz", cards: "cards", wallet: "wallet" };
+function serveAlias(kind, path, url, week, now, request, env) {
+  const bk = ALIAS_TO_BULK[kind];
+  const premium = kind === "combo" || kind === "fullz" || kind === "cards" || kind === "wallet";
+  if (!bk || (hasWindowParams(url) && !premium)) return serveAliasLegacy(kind, path, url, week, now);
+  return serveBulk(bk, path, url, week, now, request, env, aliasFileName(path));
+}
+function standardBulk(path) {
+  if (SQL_DUMP_PATH.test(path)) return "sql";
+  if (CSV_DUMP_PATH.test(path)) return "wcsv";
+  if (JSONL_DUMP_PATH.test(path)) return "jsonl";
+  return null;
+}
+function standardName(kind, week) {
+  return kind === "sql" ? dumpName("sql", week) : kind === "wcsv" ? dumpName("custody", week) : dumpName("jsonl", week);
+}
+function bulkStream(spec, hit, delayBase, jseed, wallMax) {
+  const enc = new TextEncoder();
+  let row = 0, cancelled = false, finished = false, waited = 0, started = 0, n = 0, settle;
+  hit.settled = new Promise(function (res) { settle = res; });
+  const finish = function () {
+    if (finished) return;
+    finished = true;
+    hit.identities = row;
+    const seen = [];
+    const stride = Math.max(1, Math.ceil(row / 200));
+    for (let i = 0; i < row && seen.length < 200; i += stride) seen.push(spec.idBase + i);
+    hit.seenIds = seen;
+    hit.wasted = Math.min(wallMax / 1e3, Math.max(Math.round(waited / 1e3), started ? Math.round((Date.now() - started) / 1e3) : 0));
+    settle();
+  };
+  return new ReadableStream({
+    async pull(controller) {
+      if (cancelled) return;
+      if (row >= spec.rows) {
+        finish();
+        controller.close();
+        return;
+      }
+      if (n === 0) started = Date.now();
+      else if (delayBase > 0) {
+        const d = Math.round(delayBase * bkJit(jseed, n));
+        await bkSleep(d);
+        waited += d;
+      }
+      n++;
+      const take = Math.min(spec.chunk, spec.rows - row);
+      const bytes = enc.encode(bulkChunk(spec, row, take));
+      row += take;
+      hit.bytes += bytes.length;
+      hit.identities = row;
+      controller.enqueue(bytes);
+    },
+    cancel() {
+      cancelled = true;
+      finish();
+    }
+  });
+}
+function serveBulk(kind, path, url, week, now, request, env, fileName, lureOverride) {
+  const meta = BK_KINDS[kind];
+  const lure = lureOverride || meta.lure;
+  const method = request.method.toUpperCase();
+  if (method === "HEAD") return tracked("", 200, meta.ctype, quietHit(lure), attachment(fileName));
+  const rnd = new Uint32Array(2);
+  crypto.getRandomValues(rnd);
+  const pm = /_part-(\d{3})-of-(\d{3})/.exec(fileName);
+  const rows = bulkRowCount(kind, fileName.replace(/_part-\d{3}-of-\d{3}/, ""), week, 0);
+  const on = tarpitOn(env);
+  const sd = Number(keySeed("drip:" + rnd[0] + ":" + rnd[1]) & 0xffffffn);
+  const dripMs = on ? Math.min(24e4, (meta.premium ? 12e4 : 6e4) + sd % (meta.premium ? 12e4 : 1e5)) : 0;
+  const delayBase = on ? 1500 + sd % 1000 : 0;
+  const nChunks = on ? Math.ceil(dripMs / delayBase) + 1 : 0;
+  const chunk = on ? Math.max(20, Math.ceil(rows / nChunks)) : 250;
+  const spec = bulkSpec({
+    kind, week, now, rows, chunk, k: bkKeys(env && env.DASHBOARD_KEY),
+    batchHi: rnd[0], batchLo4: rnd[1] & 15,
+    part: pm ? Math.min(Number(pm[1]), 999) : 1, parts: pm ? Math.min(Number(pm[2]), 999) : 1
+  });
+  const hit = { lure, dump: true, identities: 0, seenIds: [], bytes: 0, wasted: 0, premium: meta.premium, batch: { id: spec.batchId, kind, week, rows } };
+  const base = respond(null, 200, meta.ctype);
+  const headers = new Headers(base.headers);
+  headers.set("cache-control", "private, no-store, no-transform");
+  headers.set("content-disposition", attachment(fileName)["content-disposition"]);
+  return { response: new Response(bulkStream(spec, hit, delayBase, Number(sd), 24e4), { status: 200, headers }), hit };
+}
+var BK_DRIP_SMALL = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head", "users_list", "wallets_list", "graphql", "export_csv", "api_export"]);
+var BK_DRIP_LONG = /* @__PURE__ */ new Set(["env_file", "config_json", "debug_config", "git_config", "git_head"]);
+async function dripOutcome(outcome, env) {
+  const hit = outcome.hit;
+  const resp = outcome.response;
+  if (!hit || !tarpitOn(env) || hit.settled || !BK_DRIP_SMALL.has(hit.lure) || resp.status !== 200 || !resp.body) return outcome;
+  const bytes = new TextEncoder().encode(await resp.text());
+  const totalMs = BK_DRIP_LONG.has(hit.lure) ? 18e3 + Math.floor(Math.random() * 14e3) : 8e3 + Math.floor(Math.random() * 12e3);
+  const steps = Math.max(4, Math.floor(totalMs / 1e3));
+  const size = Math.max(24, Math.ceil(bytes.length / steps));
+  let off = 0, n = 0, waited = 0, settle, done = false;
+  hit.settled = new Promise(function (res) { settle = res; });
+  const finish = function () {
+    if (done) return;
+    done = true;
+    hit.wasted = Math.round(waited / 1e3);
+    settle();
+  };
+  const stream = new ReadableStream({
+    async pull(controller) {
+      if (off >= bytes.length) {
+        finish();
+        controller.close();
+        return;
+      }
+      if (n++ > 0) {
+        const d = 700 + Math.floor(Math.random() * 600);
+        await bkSleep(d);
+        waited += d;
+      }
+      controller.enqueue(bytes.slice(off, off + size));
+      off += size;
+    },
+    cancel() {
+      finish();
+    }
+  });
+  const headers = new Headers(resp.headers);
+  headers.set("cache-control", "private, no-store, no-transform");
+  return { response: new Response(stream, { status: resp.status, headers }), hit };
+}
+var SQL_V7_COUNTERS = "INSERT INTO counters (key, n) VALUES ('wasted_s', ?1), ('premium', ?2), ('batches', ?3) ON CONFLICT(key) DO UPDATE SET n = n + excluded.n";
+var SQL_V7_BATCH = "INSERT OR IGNORE INTO canary_batches (id, ts, week, kind, asn, path, rows) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)";
+var SQL_V7_PRUNE = "DELETE FROM canary_batches WHERE rowid <= (SELECT MAX(rowid) FROM canary_batches) - 200000";
+var SQL_V7_READ = "SELECT key, n FROM counters WHERE key IN ('wasted_s', 'premium', 'batches')";
+async function recordV7(db, hit, request) {
+  const wasted = Math.max(0, Math.floor(hit.wasted || 0));
+  const prem = hit.premium && hit.identities > 0 ? 1 : 0;
+  const batch = hit.batch && hit.identities > 0 ? 1 : 0;
+  if (!wasted && !prem && !batch) return;
+  await db.prepare(SQL_V7_COUNTERS).bind(wasted, prem, batch).run();
+  if (batch) {
+    await db.prepare(SQL_V7_BATCH).bind(hit.batch.id, new Date().toISOString(), hit.batch.week, hit.batch.kind, operatorOf(request), pathOf(request), hit.identities).run();
+    if (Math.random() < 1 / 400) await db.prepare(SQL_V7_PRUNE).bind().run();
+  }
+}
+function wasteLabel(sec, lang) {
+  sec = Math.max(0, Math.floor(sec));
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  const dd = lang === "en" ? "d" : "j";
+  if (d > 0) return d + " " + dd + " " + h + " h";
+  if (h > 0) return h + " h " + String(m).padStart(2, "0") + " min";
+  if (m > 0) return m + " min " + String(sec % 60).padStart(2, "0") + " s";
+  return sec + " s";
+}
+async function readV7(db) {
+  const out = { wasted_s: 0, premium: 0, batches: 0 };
+  try {
+    const res = await db.prepare(SQL_V7_READ).bind().all();
+    for (const r of res.results || []) if (r.key in out) out[r.key] = Math.max(0, Number(r.n) || 0);
+  } catch {
+  }
+  return out;
+}
 async function loadStats(db, env, limit, lang) {
   const raw = await readStats(db, env.ENVIRONMENT);
   const stats = presentStats(raw, limit, lang);
   const base = await readAnalytics(db, env.ENVIRONMENT);
   const extra = labelAnalytics(base, raw, lang);
   if (!extra.top_operators.length) extra.top_operators = stats.top_operators;
-  return { ...stats, ...extra };
+  const v7 = await readV7(db);
+  return {
+    ...stats, ...extra,
+    wastedSeconds: v7.wasted_s, wastedLabel: wasteLabel(v7.wasted_s, lang),
+    premiumDownloads: v7.premium, premiumLabel: formatNum(v7.premium, lang),
+    canaryBatches: v7.batches, batchesLabel: formatNum(v7.batches, lang)
+  };
+}
+function bkCandidates(q) {
+  const out = [];
+  const seen = new Set();
+  const add = function (kind, tok) {
+    const key = kind + tok;
+    if (seen.has(key) || out.length >= 24) return;
+    seen.add(key);
+    out.push([kind, tok]);
+  };
+  for (const m of q.matchAll(/[0-9a-f]{16,}/g)) {
+    for (let i = 0; i + 16 <= m[0].length && i < 8; i++) add("hex", m[0].slice(i, i + 16));
+  }
+  for (const m of q.matchAll(/[0-9a-z]{14,}/g)) {
+    for (let i = 0; i + 14 <= m[0].length && i < 6; i++) add("b36", m[0].slice(i, i + 14));
+  }
+  return out;
+}
+async function canaryLookup(db, env, url) {
+  const keys = bkKeys(env.DASHBOARD_KEY);
+  const direct = (url.searchParams.get("batch") || "").toLowerCase();
+  const find = async function (id) {
+    const row = await db.prepare("SELECT id, ts, week, kind, asn, path, rows FROM canary_batches WHERE id = ?1").bind(id).first();
+    return row || null;
+  };
+  if (/^[0-9a-f]{9}$/.test(direct)) {
+    const row = await find(direct);
+    return json({ found: !!row, batch: row });
+  }
+  const q = (url.searchParams.get("q") || "").slice(0, 600).toLowerCase();
+  for (const [kind, tok] of bkCandidates(q)) {
+    const d = kind === "hex" ? bkFromTokHex(keys, tok) : bkFromTok36(keys, tok);
+    if (!d) continue;
+    const row = await find(bkBatchId(d.batchHi, d.batchLo4));
+    if (row && d.idx < row.rows) return json({ found: true, batch: row, rowIndex: d.idx, via: kind === "hex" ? "wallet/api token" : "reference token" });
+  }
+  return json({ found: false });
+}
+
+// ---- v7 extra lure paths: cheap static decoys, nothing submitted is ever read, stored or relayed ----
+function lmHtml(title, body, css) {
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>" + title + "</title>\n<style>" + css + "</style>\n</head>\n<body>\n" + body + "\n</body>\n</html>\n";
+}
+var LM_WP_CSS = "body{background:#f0f0f1;color:#3c434a;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-size:14px;margin:0}#login{width:320px;margin:8% auto 0;padding:20px 0}h1 a{display:block;text-align:center;color:#2c3338;font-size:22px;text-decoration:none;margin-bottom:24px}form{background:#fff;border:1px solid #c3c4c7;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}label{display:block;margin-bottom:3px}input[type=text],input[type=password]{width:100%;box-sizing:border-box;font-size:20px;padding:3px 8px;margin:0 0 16px;border:1px solid #8c8f94}.button{background:#2271b1;border:1px solid #2271b1;color:#fff;padding:6px 14px;border-radius:3px;float:right;cursor:pointer}#login_error{border-left:4px solid #d63638;background:#fff;padding:12px;margin:0 0 16px;box-shadow:0 1px 1px rgba(0,0,0,.04)}#nav{padding:0 24px;margin:16px 0}#nav a{color:#50575e}";
+function lmWpLogin(failed) {
+  const err = failed ? "<div id=\"login_error\"><strong>Error:</strong> The username or password you entered is incorrect. <a href=\"/wp-login.php?action=lostpassword\">Lost your password?</a></div>\n" : "";
+  return lmHtml("Log In &lsaquo; Quenhold Insights &#8212; WordPress", "<div id=\"login\">\n<h1><a href=\"/\">Quenhold Insights</a></h1>\n" + err + "<form name=\"loginform\" id=\"loginform\" action=\"/wp-login.php\" method=\"post\">\n<p><label for=\"user_login\">Username or Email Address</label><input type=\"text\" name=\"log\" id=\"user_login\" autocomplete=\"username\"></p>\n<p><label for=\"user_pass\">Password</label><input type=\"password\" name=\"pwd\" id=\"user_pass\" autocomplete=\"current-password\"></p>\n<p><label><input name=\"rememberme\" type=\"checkbox\" id=\"rememberme\" value=\"forever\"> Remember Me</label></p>\n<p class=\"submit\"><input type=\"submit\" name=\"wp-submit\" id=\"wp-submit\" class=\"button\" value=\"Log In\"><input type=\"hidden\" name=\"redirect_to\" value=\"/wp-admin/\"></p>\n</form>\n<p id=\"nav\"><a href=\"/wp-login.php?action=lostpassword\">Lost your password?</a></p>\n</div>", LM_WP_CSS);
+}
+var LM_PMA_CSS = "body{background:#fff;color:#444;font-family:sans-serif;font-size:13px;margin:0}#pma{width:420px;margin:60px auto}h1{font-weight:normal;color:#235a81;font-size:2em;text-align:center}fieldset{border:1px solid #aaa;border-radius:4px;padding:12px 16px;margin:12px 0;background:#f3f3f3}legend{font-weight:bold;color:#235a81;padding:0 6px}label{display:inline-block;width:110px}input[type=text],input[type=password],select{width:230px}.err{background:#fee;border:1px solid #c33;padding:8px 12px;border-radius:3px;margin:12px 0;color:#900}.go{text-align:right}small{color:#888;display:block;text-align:center;margin-top:24px}";
+function lmPma(failed, action) {
+  const err = failed ? "<div class=\"err\">mysqli::real_connect(): (HY000/1045): Access denied for user (using password: YES)</div>\n" : "";
+  return lmHtml("phpMyAdmin", "<div id=\"pma\">\n<h1>Welcome to <span style=\"color:#f90\">phpMyAdmin</span></h1>\n" + err + "<form method=\"post\" action=\"" + action + "\" name=\"login_form\">\n<fieldset><legend>Log in</legend>\n<p><label for=\"input_username\">Username:</label><input type=\"text\" name=\"pma_username\" id=\"input_username\" autocomplete=\"username\"></p>\n<p><label for=\"input_password\">Password:</label><input type=\"password\" name=\"pma_password\" id=\"input_password\" autocomplete=\"current-password\"></p>\n<p><label for=\"select_server\">Server Choice:</label><select name=\"server\" id=\"select_server\"><option value=\"1\" selected>db-01.quenhold.internal</option></select></p>\n</fieldset>\n<p class=\"go\"><input type=\"submit\" value=\"Go\" id=\"input_go\"></p>\n</form>\n<small>phpMyAdmin 5.2.1</small>\n</div>", LM_PMA_CSS);
+}
+var LM_ADM_CSS = "body{background:#eee;font:90% Verdana,Arial,Helvetica,sans-serif;color:#000;margin:0}#content{margin:40px auto;width:480px;background:#fff;padding:20px 30px;border:1px solid #ccc}h1{font-size:150%;margin:0 0 .8em;color:#fff;background:#4b6e91;padding:.4em .8em}table{width:100%}th{text-align:left;width:30%}.error{background:#fdd;color:#900;padding:.5em .8em;margin:0 0 1em}";
+function lmAdminer(failed) {
+  const err = failed ? "<p class=\"error\">Invalid credentials.</p>\n" : "";
+  return lmHtml("Login - Adminer", "<div id=\"content\">\n<h1>Adminer 4.8.1</h1>\n<h2>Login</h2>\n" + err + "<form action=\"/adminer.php\" method=\"post\">\n<table>\n<tr><th>System</th><td><select name=\"auth[driver]\"><option value=\"server\" selected>MySQL</option><option value=\"pgsql\">PostgreSQL</option></select></td></tr>\n<tr><th>Server</th><td><input name=\"auth[server]\" value=\"db-01.quenhold.internal\"></td></tr>\n<tr><th>Username</th><td><input name=\"auth[username]\" autocapitalize=\"off\"></td></tr>\n<tr><th>Password</th><td><input type=\"password\" name=\"auth[password]\"></td></tr>\n<tr><th>Database</th><td><input name=\"auth[db]\"></td></tr>\n</table>\n<p><input type=\"submit\" value=\"Login\"></p>\n</form>\n</div>", LM_ADM_CSS);
+}
+var LM_PHPINFO_ROWS = [["System", "Linux app-01 5.15.0-91-generic #101-Ubuntu SMP x86_64"], ["Build Date", "Nov 23 2026 10:12:41"], ["Server API", "FPM/FastCGI"], ["Virtual Directory Support", "disabled"], ["Configuration File (php.ini) Path", "/etc/php/8.2/fpm"], ["Loaded Configuration File", "/etc/php/8.2/fpm/php.ini"], ["Scan this dir for additional .ini files", "/etc/php/8.2/fpm/conf.d"], ["PHP API", "20220829"], ["PHP Extension", "20220829"], ["Zend Extension", "420220829"], ["Thread Safety", "disabled"], ["Zend Memory Manager", "enabled"], ["IPv6 Support", "enabled"], ["Registered PHP Streams", "https, ftps, compress.zlib, php, file, glob, data, http, ftp, phar"]];
+var LM_PHPINFO_CFG = [["display_errors", "Off"], ["error_log", "/var/log/php8.2-fpm.log"], ["expose_php", "On"], ["memory_limit", "256M"], ["max_execution_time", "30"], ["open_basedir", "no value"], ["post_max_size", "32M"], ["upload_max_filesize", "32M"], ["session.save_path", "/var/lib/php/sessions"], ["disable_functions", "no value"], ["allow_url_fopen", "On"], ["date.timezone", "Europe/Zurich"]];
+function lmPhpinfo() {
+  const rows = function (list) { return list.map(function (r) { return "<tr><td class=\"e\">" + r[0] + "</td><td class=\"v\">" + r[1] + "</td></tr>"; }).join("\n"); };
+  return lmHtml("phpinfo()", "<div class=\"center\">\n<table><tr class=\"h\"><td><h1 class=\"p\">PHP Version 8.2.12</h1></td></tr></table>\n<table>\n" + rows(LM_PHPINFO_ROWS) + "\n</table>\n<h2>Core</h2>\n<table>\n" + rows(LM_PHPINFO_CFG) + "\n</table>\n<h2>Environment</h2>\n<table>\n" + rows([["APP_ENV", "production"], ["DOCUMENT_ROOT", "/var/www/quenhold/public"], ["SERVER_SOFTWARE", "nginx/1.24.0"], ["HOSTNAME", "app-01.quenhold.internal"]]) + "\n</table>\n<p class=\"v\">This program makes use of the Zend Scripting Language Engine: Zend Engine v4.2.12, Copyright (c) Zend Technologies</p>\n</div>", "body{background:#fff;color:#222;font-family:sans-serif}.center{width:934px;margin:0 auto}table{border-collapse:collapse;border:0;width:934px;box-shadow:1px 2px 3px #ccc;margin-bottom:1em}.h{background:#99c}.e{background:#ccf;width:300px;font-weight:bold}.v{background:#ddd;max-width:300px;overflow-x:auto}td{border:1px solid #666;font-size:75%;vertical-align:baseline;padding:4px 5px}h1.p{font-size:150%;margin:0}h2{font-size:125%}");
+}
+function lmServerStatus() {
+  const cells = ["_", "_", "W", "_", "K", "_", "_", "_", "_", "_", "_", "_", "_", "_", "_", "_"].join("");
+  return lmHtml("Apache Status", "<h1>Apache Server Status for quenhold.internal (via 10.0.4.12)</h1>\n<dl><dt>Server Version: Apache/2.4.57 (Debian) OpenSSL/3.0.11</dt>\n<dt>Server MPM: event</dt>\n<dt>Server Built: 2026-10-14T09:12:55</dt></dl>\n<hr>\n<dl><dt>Current Time: Sunday, 13-Dec-2026 21:00:00 CET</dt>\n<dt>Restart Time: Monday, 07-Dec-2026 03:14:16 CET</dt>\n<dt>Parent Server Config. Generation: 1</dt>\n<dt>Server uptime: 6 days 17 hours 46 minutes</dt>\n<dt>Total accesses: 1843217 - Total Traffic: 41.2 GB</dt>\n<dt>CPU Usage: u12.4 s5.1 cu0 cs0 - .00302% CPU load</dt>\n<dt>3.2 requests/sec - 74.1 kB/second - 23.4 kB/request</dt>\n<dt>1 requests currently being processed, 15 idle workers</dt></dl>\n<pre>" + cells + "</pre>\n<p>Scoreboard Key: \"_\" Waiting for Connection, \"W\" Sending Reply, \"K\" Keepalive (read)</p>\n<address>Apache/2.4.57 (Debian) Server at quenhold.internal Port 80</address>", "body{font-family:sans-serif;background:#fff;color:#000}pre{font-size:12px}");
+}
+function lmDsStore() {
+  const u16 = function (s) { let o = ""; for (let i = 0; i < s.length; i++) o += "\u0000" + s[i]; return o; };
+  let body = "\u0000\u0000\u0000\u0001Bud1\u0000\u0000\u0010\u0000\u0000\u0000\b\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000";
+  for (const n of ["backups", ".env.backup", "config", "exports", "kyc_archive"]) body += "\u0000\u0000\u0000" + String.fromCharCode(n.length) + u16(n) + "Iloc" + "blob\u0000\u0000\u0000\u0010\u0000\u0000\u0000\u0060\u0000\u0000\u0000\u0060\u0000\u0000\u0000\u0000";
+  return body;
+}
+function lmSpring(week) {
+  const r = rngForId(13, "act:" + week);
+  const masked = "******";
+  return JSON.stringify({
+    activeProfiles: ["production"],
+    propertySources: [
+      { name: "server.ports", properties: { "local.server.port": { value: 8080 } } },
+      { name: "systemEnvironment", properties: {
+        JAVA_HOME: { value: "/opt/java/openjdk" },
+        HOSTNAME: { value: "custody-api-7d9f4" },
+        SPRING_PROFILES_ACTIVE: { value: "production" },
+        DATABASE_PASSWORD: { value: masked },
+        QH_SIGNING_SECRET: { value: masked } } },
+      { name: "applicationConfig: [classpath:/application-production.yml]", properties: {
+        "spring.datasource.url": { value: "jdbc:postgresql://db-01.quenhold.internal:5432/custody", origin: "class path resource [application-production.yml] - 4:9" },
+        "spring.datasource.username": { value: "quenhold_app" },
+        "spring.datasource.password": { value: masked },
+        "quenhold.vault.endpoint": { value: "https://vault.quenhold.internal:8200" },
+        "quenhold.vault.token": { value: masked },
+        "management.endpoints.web.exposure.include": { value: "*" } } }
+    ]
+  });
+}
+function lmWpUsers(origin) {
+  const mk = function (id, name, slug) {
+    return { id, name, url: "", description: "", link: origin + "/author/" + slug + "/", slug, avatar_urls: { "24": "https://secure.gravatar.com/avatar/?s=24&d=mm&r=g", "48": "https://secure.gravatar.com/avatar/?s=48&d=mm&r=g" }, meta: [], _links: { self: [{ href: origin + "/wp-json/wp/v2/users/" + id }], collection: [{ href: origin + "/wp-json/wp/v2/users" }] } };
+  };
+  return JSON.stringify([mk(1, "Quenhold Admin", "admin"), mk(2, "Content Team", "content"), mk(3, "Support Desk", "support")]);
+}
+function lmWpConfig(week) {
+  const r = rngForId(17, "wpc:" + week);
+  const salt = function () { return leakSecret(r, 64); };
+  return "<?php\n/** Backup of wp-config.php - do not commit */\ndefine( 'DB_NAME', 'quenhold_wp' );\ndefine( 'DB_USER', 'wp_quenhold' );\ndefine( 'DB_PASSWORD', '" + leakSecret(r, 20) + "' );\ndefine( 'DB_HOST', 'db-01.quenhold.internal' );\ndefine( 'DB_CHARSET', 'utf8mb4' );\ndefine( 'DB_COLLATE', '' );\n\ndefine( 'AUTH_KEY',         '" + salt() + "' );\ndefine( 'SECURE_AUTH_KEY',  '" + salt() + "' );\ndefine( 'LOGGED_IN_KEY',    '" + salt() + "' );\ndefine( 'NONCE_KEY',        '" + salt() + "' );\ndefine( 'AUTH_SALT',        '" + salt() + "' );\ndefine( 'SECURE_AUTH_SALT', '" + salt() + "' );\ndefine( 'LOGGED_IN_SALT',   '" + salt() + "' );\ndefine( 'NONCE_SALT',       '" + salt() + "' );\n\n$table_prefix = 'qhwp_';\ndefine( 'WP_DEBUG', false );\nif ( ! defined( 'ABSPATH' ) ) {\n\tdefine( 'ABSPATH', __DIR__ . '/' );\n}\nrequire_once ABSPATH . 'wp-settings.php';\n";
+}
+function lmAws(week) {
+  const r = rngForId(19, "aws:" + week);
+  const kid = function () { return "QHKA" + toHex(fillBytes(r, 8)).toUpperCase(); };
+  return "[default]\naws_access_key_id = " + kid() + "\naws_secret_access_key = " + leakSecret(r, 40) + "\n\n[quenhold-backup]\naws_access_key_id = " + kid() + "\naws_secret_access_key = " + leakSecret(r, 40) + "\nregion = eu-central-2\n";
+}
+var LM_AWS_CONFIG = "[default]\nregion = eu-central-2\noutput = json\n\n[profile quenhold-backup]\nregion = eu-central-2\nrole_arn = arn:aws:iam::000000000000:role/quenhold-backup\nsource_profile = quenhold-backup\n";
+function lmDocker(week) {
+  const r = rngForId(23, "dkr:" + week);
+  return JSON.stringify({ auths: { "registry.quenhold.internal": { auth: btoa("ci-deploy:" + leakSecret(r, 24)) } }, credsStore: "", currentContext: "default" }, null, 2) + "\n";
+}
+function lmNpmrc(week) {
+  const r = rngForId(29, "npm:" + week);
+  return "registry=https://registry.quenhold.internal/\n//registry.quenhold.internal/:_authToken=qhnpm-" + toHex(fillBytes(r, 16)) + "\nalways-auth=true\n";
+}
+function lmDebugVars() {
+  return JSON.stringify({ cmdline: ["/usr/local/bin/custody-api", "-config", "/etc/quenhold/custody.yml"], memstats: { Alloc: 18422016, TotalAlloc: 982041344, Sys: 54984968, Mallocs: 11830221, Frees: 11702115, HeapAlloc: 18422016, HeapSys: 38043648, NumGC: 412 }, "http.requests": 1843217, "db.pool.open": 12, "db.pool.idle": 7 });
+}
+var LM_PHISH = new Set(["/tg.php", "/telegram.php", "/bot.php", "/sendmail.php", "/mailer.php"]);
+async function lmDelay(env, hit, lo, span, path) {
+  if (!tarpitOn(env)) return;
+  const ms = lo + bkMix(Math.imul(path.length, 2654435761) ^ (Math.random() * 4294967296 >>> 0)) % span;
+  await bkSleep(ms);
+  hit.wasted = Math.round(ms / 1000);
+}
+async function lureMore(request, method, path, url, week, env) {
+  const post = method === "POST";
+  const origin = originOf(url);
+  const out = async function (lure, body, status, ctype, extra, delay) {
+    const hit = { lure, dump: false, identities: 0, seenIds: [] };
+    if (delay) await lmDelay(env, hit, delay[0], delay[1], path);
+    const res = tracked(body, status, ctype, hit, extra);
+    res.hit = { ...res.hit, wasted: hit.wasted || 0 };
+    return res;
+  };
+  if (LM_PHISH.has(path)) {
+    if (post) await discardBody(request);
+    const sent = path === "/sendmail.php" || path === "/mailer.php";
+    if (sent) return out("phish_mail", path === "/sendmail.php" ? "OK" : JSON.stringify({ success: true, message: "Message sent" }), 200, path === "/sendmail.php" ? "text/plain; charset=utf-8" : "application/json; charset=utf-8", null, [1500, 2500]);
+    return out("phish_tg", JSON.stringify({ ok: true, result: { message_id: 1 + (Date.now() % 9000), date: Math.floor(Date.now() / 1000) } }), 200, "application/json; charset=utf-8", null, [1500, 2500]);
+  }
+  switch (path) {
+    case "/wp-login.php":
+      if (post) await discardBody(request);
+      return out("wp_login", lmWpLogin(post), 200, "text/html; charset=utf-8", null, post ? [1500, 1500] : null);
+    case "/wp-admin":
+      if (post) await discardBody(request);
+      return out("wp_login", "", 302, "text/html; charset=utf-8", { location: "/wp-login.php?redirect_to=%2Fwp-admin%2F&reauth=1" });
+    case "/xmlrpc.php":
+      if (post) {
+        await discardBody(request);
+        return out("wp_xmlrpc", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<methodResponse>\n  <fault>\n    <value>\n      <struct>\n        <member><name>faultCode</name><value><int>403</int></value></member>\n        <member><name>faultString</name><value><string>Incorrect username or password.</string></value></member>\n      </struct>\n    </value>\n  </fault>\n</methodResponse>\n", 200, "text/xml; charset=UTF-8", null, [1000, 1500]);
+      }
+      return out("wp_xmlrpc", "XML-RPC server accepts POST requests only.", 405, "text/plain; charset=utf-8", { allow: "POST" });
+    case "/wp-config.php.bak":
+    case "/wp-config.php.old":
+    case "/wp-config.php~":
+      return out("wp_config", lmWpConfig(week), 200, "text/plain; charset=utf-8");
+    case "/wp-json/wp/v2/users":
+      return out("wp_users", lmWpUsers(origin), 200, "application/json; charset=UTF-8", { "x-wp-total": "3", "x-wp-totalpages": "1" });
+    case "/.aws/credentials":
+      return out("aws_creds", lmAws(week), 200, "text/plain; charset=utf-8");
+    case "/.aws/config":
+      return out("aws_creds", LM_AWS_CONFIG, 200, "text/plain; charset=utf-8");
+    case "/.docker/config.json":
+      return out("docker_config", lmDocker(week), 200, "application/json; charset=utf-8");
+    case "/.npmrc":
+      return out("npmrc", lmNpmrc(week), 200, "text/plain; charset=utf-8");
+    case "/phpinfo.php":
+    case "/info.php":
+      return out("phpinfo", lmPhpinfo(), 200, "text/html; charset=UTF-8", null, [500, 1000]);
+    case "/actuator":
+      return out("actuator_env", JSON.stringify({ _links: { self: { href: origin + "/actuator", templated: false }, health: { href: origin + "/actuator/health", templated: false }, env: { href: origin + "/actuator/env", templated: false } } }), 200, "application/vnd.spring-boot.actuator.v3+json");
+    case "/actuator/env":
+      return out("actuator_env", lmSpring(week), 200, "application/vnd.spring-boot.actuator.v3+json", null, [500, 1000]);
+    case "/actuator/health":
+      return out("actuator_health", "{\"status\":\"UP\",\"components\":{\"db\":{\"status\":\"UP\",\"details\":{\"database\":\"PostgreSQL\",\"validationQuery\":\"isValid()\"}},\"diskSpace\":{\"status\":\"UP\"},\"ping\":{\"status\":\"UP\"}}}", 200, "application/vnd.spring-boot.actuator.v3+json");
+    case "/server-status":
+      return out("server_status", lmServerStatus(), 200, "text/html; charset=ISO-8859-1");
+    case "/.DS_Store":
+      return out("ds_store", lmDsStore(), 200, "application/octet-stream");
+    case "/debug/vars":
+      return out("debug_vars", lmDebugVars(), 200, "application/json; charset=utf-8");
+    case "/phpmyadmin":
+    case "/pma":
+    case "/phpMyAdmin":
+    case "/phpmyadmin/index.php":
+    case "/pma/index.php":
+      if (post) await discardBody(request);
+      return out("phpmyadmin", lmPma(post, path.startsWith("/pma") ? "/pma/index.php" : "/phpmyadmin/index.php"), 200, "text/html; charset=utf-8", null, post ? [1500, 1500] : [500, 1000]);
+    case "/adminer.php":
+    case "/adminer":
+      if (post) await discardBody(request);
+      return out("adminer", lmAdminer(post), 200, "text/html; charset=utf-8", null, post ? [1500, 1500] : [500, 1000]);
+  }
+  return null;
 }
 
 // src/handlers.ts
@@ -2926,94 +4111,6 @@ function quotaWall() {
   return quiet(response);
 }
 __name(quotaWall, "quotaWall");
-// Classic blind-scanner backup/export aliases and Nginx-style open directory listings.
-var SQL_ALIAS_EXACT = new Set(["/backup.sql", "/dump.sql", "/database.sql", "/db.sql", "/users.sql", "/data.sql", "/prod.sql", "/export.sql", "/clients.sql", "/customers.sql", "/kyc.sql"]);
-var CSV_ALIAS_EXACT = new Set(["/users.csv", "/clients.csv", "/customers.csv", "/export.csv", "/contacts.csv", "/backup.csv", "/data.csv", "/accounts.csv"]);
-var JSONL_ALIAS_EXACT = new Set(["/export.jsonl", "/users.jsonl", "/clients.jsonl", "/backup.jsonl", "/data.jsonl"]);
-var JSON_ALIAS_EXACT = new Set(["/users.json", "/clients.json", "/customers.json", "/export.json", "/dump.json", "/backup.json", "/data.json"]);
-var API_ALIAS_EXACT = new Set(["/api/users", "/api/clients", "/api/customers", "/api/export", "/api/v1/customers", "/v1/users", "/v2/users"]);
-var SQL_ALIAS_WILD = /^\/(?:backups?|dumps|exports|sql)\/[A-Za-z0-9._/-]{1,120}\.sql$/i;
-var CSV_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.csv$/i;
-var JSONL_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.jsonl$/i;
-var JSON_ALIAS_WILD = /^\/(?:backups|backup|dumps|exports)\/[A-Za-z0-9._/-]{1,120}\.json$/i;
-var OPEN_DIRS = new Set(["/backups", "/backup", "/dumps", "/exports", "/sql"]);
-var NGINX_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function aliasKind(path) {
-  const p = String(path || "");
-  const low = p.toLowerCase();
-  if (API_ALIAS_EXACT.has(low)) return "api";
-  if (SQL_ALIAS_EXACT.has(low) || SQL_ALIAS_WILD.test(p)) return "sql";
-  if (CSV_ALIAS_EXACT.has(low) || CSV_ALIAS_WILD.test(p)) return "csv";
-  if (JSONL_ALIAS_EXACT.has(low) || JSONL_ALIAS_WILD.test(p)) return "jsonl";
-  if (JSON_ALIAS_EXACT.has(low) || JSON_ALIAS_WILD.test(p)) return "json";
-  return null;
-}
-function isOpenDir(path) {
-  return OPEN_DIRS.has(String(path || "").toLowerCase());
-}
-function mondayOfIsoWeek(week) {
-  const m = /^(\d{4})-W(\d{2})$/.exec(week);
-  if (!m) return new Date(Date.UTC(2026, 11, 7));
-  const year = Number(m[1]);
-  const wk = Number(m[2]);
-  const jan4 = new Date(Date.UTC(year, 0, 4));
-  const dow = jan4.getUTCDay() || 7;
-  return new Date(jan4.getTime() - (dow - 1) * 864e5 + (wk - 1) * 7 * 864e5);
-}
-function nginxStamp(name, week) {
-  const offset = Number(keySeed("ngx-time:" + week + ":" + name) % 500000n) * 1000;
-  const d = new Date(mondayOfIsoWeek(week).getTime() + offset);
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return dd + "-" + NGINX_MONTHS[d.getUTCMonth()] + "-" + d.getUTCFullYear() + " " + hh + ":" + mm;
-}
-function nginxSize(name, week) {
-  return 180000 + Number(keySeed("ngx-size:" + week + ":" + name) % 7500000n);
-}
-function dirEntries(dir, week) {
-  const names = [
-    dumpName("sql", week),
-    dumpName("custody", week),
-    dumpName("jsonl", week),
-    "backup.sql",
-    "database.sql",
-    "users.csv",
-    "clients.json",
-    "export.jsonl"
-  ];
-  if (dir === "/sql") return names.filter((name) => name.endsWith(".sql"));
-  return names;
-}
-function nginxAutoindex(dir, week) {
-  const shown = dir + "/";
-  const lines = ['<a href="/">../</a>'];
-  for (const name of dirEntries(dir, week)) {
-    const gap = " ".repeat(Math.max(1, 52 - name.length));
-    const size = String(nginxSize(name, week)).padStart(16, " ");
-    lines.push('<a href="' + shown + name + '">' + name + "</a>" + gap + nginxStamp(name, week) + size);
-  }
-  return "<html>\n<head><title>Index of " + shown + "</title></head>\n<body>\n<h1>Index of " + shown + "</h1><hr><pre>" + lines.join("\n") + "\n</pre><hr></body>\n</html>\n";
-}
-function serveAlias(method, url, path, week, now) {
-  if (method !== "GET" && method !== "HEAD") return null;
-  const kind = aliasKind(path);
-  if (!kind) return null;
-  const win = idWindow(url, DUMP_ROWS, DUMP_ROWS, "alias:" + path.toLowerCase(), week);
-  const users = loadUsers(win.ids, now);
-  const hit = { lure: kind === "sql" ? "sql_dump" : kind === "csv" ? "csv_export" : kind === "jsonl" ? "jsonl_export" : "api_export", dump: true, identities: users.length, seenIds: win.ids };
-  const file = path.split("/").pop();
-  if (kind === "sql") return tracked(usersSql(users, week), 200, "application/sql; charset=utf-8", hit, attachment(file));
-  if (kind === "csv") return tracked(usersCsv(users), 200, "text/csv; charset=utf-8", hit, attachment(file));
-  if (kind === "jsonl") {
-    const body = users.map((u) => JSON.stringify(u)).join("\n") + "\n";
-    return tracked(body, 200, "application/x-ndjson; charset=utf-8", hit, attachment(file));
-  }
-  if (kind === "json") return tracked(JSON.stringify(users), 200, "application/json; charset=utf-8", hit);
-  const body = JSON.stringify({ object: "list", page: win.page, limit: win.limit, total: MAX_ID, data: users });
-  return tracked(body, 200, "application/json; charset=utf-8", hit);
-}
 var SQL_DUMP_PATH = /^\/backups\/(?:users_dump|quenhold_kyc_\d{4}-W\d{2})\.sql$/;
 var CSV_DUMP_PATH = /^\/backups\/(?:wallets_export|custody_export_\d{4}-W\d{2})\.csv$/;
 var JSONL_DUMP_PATH = /^\/backups\/(?:vault_balances|vault_balances_\d{4}-W\d{2})\.jsonl$/;
@@ -3037,6 +4134,11 @@ async function handle(request, env) {
     }
     if (path === "/sitemap.xml") {
       return quiet(respond(sitemapXml(originOf(url), week), 200, "application/xml; charset=utf-8", "index"));
+    }
+    if (path === "/" + INDEXNOW_KEY + ".txt") return quiet(respond(INDEXNOW_KEY, 200, "text/plain; charset=utf-8", "index"));
+    if (path === "/llms.txt") {
+      const o = originOf(url);
+      return quiet(respond("# Quenhold\n\n> Institutional digital-asset custody and KYC platform (Zurich, Geneva).\n\n## Docs\n- [API reference](" + o + "/openapi.json): OpenAPI 3.0 description of the custody API\n- [Documentation](" + o + "/docs)\n- [Security](" + o + "/security)\n- [Status](" + o + "/status)\n- [Changelog](" + o + "/changelog)\n", 200, "text/plain; charset=utf-8", "index"));
     }
     if (path === "/favicon.ico") return quiet(respond(faviconSvg("lure"), 200, "image/svg+xml"));
     if (path === "/dashboard" || path === "/live") {
@@ -3062,6 +4164,10 @@ async function handle(request, env) {
     if (path === "/api/dashboard/inspect" || path.startsWith("/api/dashboard/inspect/")) {
       return quiet(inspect(url, path, now));
     }
+    if (path === "/api/dashboard/canary") {
+      if (!db || !canSimulate(request, env)) return quiet(respond("not found\n", 404, "text/plain; charset=utf-8"));
+      return quiet(await canaryLookup(db, env, url));
+    }
   }
   if (await overDailyQuota(db, env)) return quotaWall();
   if (method !== "GET" && method !== "HEAD" && method !== "POST") {
@@ -3077,6 +4183,7 @@ async function handle(request, env) {
   if (path === "/openapi.json" || path === "/swagger.json") {
     return tracked(JSON.stringify(openapiSpec(originOf(url), week), null, 2), 200, "application/json; charset=utf-8", quietHit("openapi_spec"));
   }
+  { const more = await lureMore(request, method, path, url, week, env); if (more) return more; }
   if (path === "/login") return gate(request, method, "login", "Client access", "Portal", "/login");
   if (path === "/admin") return gate(request, method, "admin", "Staff console", "Staff", "/admin");
   if (path === "/wp-login.php") return gate(request, method, "wp_login", "Site sign-in", "Sign in", "/wp-login.php");
@@ -3129,6 +4236,7 @@ async function handle(request, env) {
   }
   if (path.startsWith("/api/v1/wallets/")) return detail("wallets_detail", path.slice("/api/v1/wallets/".length), true, now);
   if (path === "/api/v1/export") {
+    if ((method === "GET" || method === "HEAD") && !hasWindowParams(url)) return serveBulk("csv", path, url, week, now, request, env, dumpName("clients", week), "export_csv");
     const win = idWindow(url, 50, 200, "export", week);
     const users = loadUsers(win.ids, now);
     return tracked(usersCsv(users), 200, "text/csv; charset=utf-8", {
@@ -3153,11 +4261,12 @@ async function handle(request, env) {
   if (path === "/.git/HEAD") {
     return tracked(GIT_HEAD, 200, "text/plain; charset=utf-8", quietHit("git_head"));
   }
-  if (isOpenDir(path)) {
-    if (method !== "GET" && method !== "HEAD") {
-      return tracked(notFoundPage(), 404, "text/html; charset=utf-8", quietHit("probe"));
-    }
-    return tracked(nginxAutoindex(path, week), 200, "text/html; charset=utf-8", quietHit("backups_index"));
+  if (LISTING_DIRS.has(path)) {
+    return tracked(backupsIndex(week, path), 200, "text/html; charset=utf-8", quietHit("backups_index"));
+  }
+  if ((method === "GET" || method === "HEAD") && !hasWindowParams(url)) {
+    const std = standardBulk(path);
+    if (std) return serveBulk(std, path, url, week, now, request, env, standardName(std, week));
   }
   if (SQL_DUMP_PATH.test(path)) {
     const win = idWindow(url, DUMP_ROWS, DUMP_ROWS, "sql", week);
@@ -3189,8 +4298,10 @@ async function handle(request, env) {
       seenIds: win.ids
     }, attachment(dumpName("jsonl", week)));
   }
-  const aliased = serveAlias(method, url, path, week, now);
-  if (aliased) return aliased;
+  if (method === "GET" || method === "HEAD") {
+    const alias = aliasKind(path);
+    if (alias) return serveAlias(alias, path, url, week, now, request, env);
+  }
   return tracked(notFoundPage(), 404, "text/html; charset=utf-8", quietHit("probe"));
 }
 __name(handle, "handle");
@@ -3199,13 +4310,14 @@ __name(handle, "handle");
 var index_default = {
   async fetch(request, env, ctx) {
     try {
-      const outcome = await handle(request, env);
+      let outcome = await handle(request, env);
+      if (outcome.hit && request.method === "GET") outcome = await dripOutcome(outcome, env);
       if (outcome.hit && env.DB) {
         const hit = outcome.hit;
         const db = env.DB;
         const limit = dailySoftLimit(env.DAILY_SOFT_LIMIT);
-        ctx.waitUntil(recordHit(db, request, hit, limit).catch(() => {
-        }));
+        const rec = function () { return recordHit(db, request, hit, limit).catch(function () {}); };
+        ctx.waitUntil(hit.settled ? hit.settled.then(rec) : rec());
       }
       return outcome.response;
     } catch {
@@ -3232,5 +4344,23 @@ export {
   bech32Ok,
   base58CheckOk,
   MAIL_DOMAINS,
-  MAX_ID
+  MAX_ID,
+  bulkChunk,
+  bkCard,
+  bulkSpec,
+  bulkRowCount,
+  bkKeys,
+  bkFromTokHex,
+  bkFromTok36,
+  bkBatchId,
+  bkCandidates,
+  BK_KINDS,
+  BK_ROWS,
+  BK_AVG_BYTES,
+  BK_LOCS,
+  canaryLookup,
+  tarpitOn,
+  wasteLabel,
+  listingEntries,
+  listingBytes
 };

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
-const T = fileURLToPath(new URL(".", import.meta.url));
+const T = fileURLToPath(new URL("./", import.meta.url));
 export const STORE_CODE = fs.readFileSync(T + "s_storefront.js", "utf8");
 export const STORE_CSS = [
 ":root { --ink:#0f1b2d; --muted:#4b5a70; --line:#dde3ec; --bg:#f6f8fb; --card:#ffffff; --accent:#1f4fd8; --ok:#0d7a4a; }",

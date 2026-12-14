@@ -1,3 +1,8 @@
+# Local deploy helpers (account ids and absolute paths; not part of the published tree)
+tools/make_deploy.cjs
+tools/make_deploy_who.cjs
+deploy_who.js
+
 # Secrets and local configuration
 .dev.vars
 .dev.vars.*

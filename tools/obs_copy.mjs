@@ -53,6 +53,12 @@ export const OBS = {
     kpiRateNoPeak: "requ\u00EAtes par heure sur 24 h \u00B7 aucun pic",
     kpiVol: "Volume servi",
     kpiVolSub: "faux contenus servis aux robots",
+    kpiWaste: "Temps de robot perdu",
+    kpiWasteSub: "dur\u00E9e cumul\u00E9e pendant laquelle des robots ont attendu des fichiers servis au goutte-\u00E0-goutte",
+    kpiPremium: "T\u00E9l\u00E9chargements premium",
+    kpiPremiumSub: "listes combo, fullz, cartes et portefeuilles, tous invalides par construction",
+    kpiBatches: "Lots tra\u00E7ables",
+    kpiBatchesSub: "un lot par t\u00E9l\u00E9chargement, retrouvable si une fausse donn\u00E9e r\u00E9appara\u00EEt ailleurs",
     kpiRot: "Rotation active",
     kpiRotSub: "prochaine : {next} le {when} \u00B7 80 % hebdo / 20 % mensuel",
     ledgerTitle: "Registre des rotations hebdomadaires",
@@ -75,7 +81,10 @@ export const OBS = {
       "Aucune adresse IP n\u2019est stock\u00E9e ni affich\u00E9e : seulement le pays, l\u2019organisation de l\u2019op\u00E9rateur r\u00E9seau public (ASN), la famille de User-Agent et le chemin demand\u00E9 sans param\u00E8tres.",
       "Un \u00E9v\u00E9nement est une requ\u00EAte vers un pi\u00E8ge. Le site vitrine, les pages l\u00E9gitimes et l\u2019inspecteur ne sont pas compt\u00E9s.",
       "Les profils de bots sont des cat\u00E9gories heuristiques (chemin, type de pi\u00E8ge, famille de client), pas une attribution : un m\u00EAme op\u00E9rateur peut h\u00E9berger des usages tr\u00E8s diff\u00E9rents.",
-      "Toutes les identit\u00E9s sont fictives, calcul\u00E9es \u00E0 la vol\u00E9e ; elles ne correspondent \u00E0 aucune personne r\u00E9elle."
+      "Toutes les identit\u00E9s sont fictives, assembl\u00E9es \u00E0 la vol\u00E9e \u00E0 partir de g\u00E9n\u00E9rateurs d\u00E9terministes ; elles ne correspondent \u00E0 aucune personne r\u00E9elle. Les noms, villes, \u00E2ges et e-mails sont coh\u00E9rents entre eux, mais les domaines, num\u00E9ros de t\u00E9l\u00E9phone et identifiants financiers sont r\u00E9serv\u00E9s ou invalides.",
+      "Les formats premium (combo e-mail:mot de passe, fullz, cartes, sauvegardes de portefeuille) restent invalides par construction : les num\u00E9ros de carte \u00E9chouent \u00E0 la v\u00E9rification de Luhn, les IBAN \u00E0 la somme de contr\u00F4le mod 97, les adresses Bitcoin \u00E0 leur somme de contr\u00F4le et les phrases de 12 mots \u00E0 leur somme de contr\u00F4le BIP-39. Aucun n\u2019ouvre un compte ni un portefeuille.",
+      "Les gros fichiers sont servis lentement, avec des plafonds de dur\u00E9e. Le temps de robot perdu est la dur\u00E9e d\u2019attente cumul\u00E9e, enregistr\u00E9e en un seul agr\u00E9gat par requ\u00EAte.",
+      "Chaque t\u00E9l\u00E9chargement re\u00E7oit un lot unique (identifiant al\u00E9atoire de requ\u00EAte et semaine ISO, jamais l\u2019adresse IP). Seuls l\u2019identifiant du lot, l\u2019horodatage, l\u2019ASN, le chemin et le nombre de lignes sont conserv\u00E9s, pour retrouver l\u2019origine d\u2019une fausse donn\u00E9e qui r\u00E9appara\u00EEt ailleurs."
     ],
     apiLink: "Donn\u00E9es JSON publiques",
     footPrivacy: "Aucune adresse IP stock\u00E9e. Donn\u00E9es 100 % synth\u00E9tiques. Gratuit et sans publicit\u00E9."
@@ -133,6 +142,12 @@ export const OBS = {
     kpiRateNoPeak: "requests per hour over 24 h \u00B7 no peak yet",
     kpiVol: "Volume served",
     kpiVolSub: "fake content served to bots",
+    kpiWaste: "Bot time wasted",
+    kpiWasteSub: "cumulative time bots spent waiting on files served drip by drip",
+    kpiPremium: "Premium downloads",
+    kpiPremiumSub: "combo, fullz, card and wallet lists, all invalid by construction",
+    kpiBatches: "Traceable batches",
+    kpiBatchesSub: "one batch per download, traceable if a fake record resurfaces elsewhere",
     kpiRot: "Active rotation",
     kpiRotSub: "next: {next} on {when} \u00B7 80% weekly / 20% monthly",
     ledgerTitle: "Weekly Rotation Ledger",
@@ -155,7 +170,10 @@ export const OBS = {
       "No IP address is stored or displayed: only the country, the public network operator organisation (ASN), the User-Agent family and the requested path without parameters.",
       "An event is a request to a trap. The decoy storefront, legitimate pages and the inspector are not counted.",
       "Bot profiles are heuristic categories (path, trap type, client family), not attribution: one operator can host very different uses.",
-      "Every identity is fictitious and computed on the fly; none corresponds to a real person."
+      "Every identity is fictitious, assembled on the fly from deterministic generators; none corresponds to a real person. Names, cities, ages and e-mails are coherent with each other, while domains, phone numbers and financial identifiers are reserved or invalid.",
+      "Premium formats (e-mail:password combo lists, fullz, card dumps, wallet backups) stay invalid by construction: card numbers fail the Luhn check, IBANs fail mod-97, Bitcoin addresses fail their checksum and 12-word phrases fail the BIP-39 checksum. None opens an account or a wallet.",
+      "Large files are served slowly, with duration caps. Bot time wasted is the cumulative waiting time, recorded as one aggregate per request.",
+      "Every download gets a unique batch (random request id and ISO week, never the IP address). Only the batch id, timestamp, ASN, path and row count are kept, so the origin of a fake record that resurfaces elsewhere can be found."
     ],
     apiLink: "Public JSON data",
     footPrivacy: "No IP address stored. 100% synthetic data. Free and ad-free."

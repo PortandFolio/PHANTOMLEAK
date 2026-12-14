@@ -190,6 +190,9 @@ function apply(data) {
   setText("stat-dumps", data.dumpsLabel);
   setText("stat-identities", data.identitiesLabel);
   setText("stat-bytes", data.bytesLabel);
+  setText("stat-wasted", data.wastedLabel);
+  setText("stat-premium", data.premiumLabel);
+  setText("stat-batches", data.batchesLabel);
   setText("stat-unique", data.uniqueLabel);
   setText("stat-reservoir", data.reservoirLabel);
   renderCharts(data.timeseries);
